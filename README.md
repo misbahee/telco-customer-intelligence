@@ -4,13 +4,13 @@
 
 [![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=flat&logo=python&logoColor=white)](https://python.org)
 [![scikit-learn](https://img.shields.io/badge/scikit--learn-1.3+-F7931E?style=flat&logo=scikit-learn&logoColor=white)](https://scikit-learn.org)
-[![Gradio](https://img.shields.io/badge/Gradio-Live%20Demo-FF7C00?style=flat&logo=gradio&logoColor=white)](https://huggingface.co/spaces/misbahtv/telco-customer-intelligence)
-[![Hugging Face](https://img.shields.io/badge/Hugging%20Face-Deployed-FFD21E?style=flat&logo=huggingface&logoColor=black)](https://huggingface.co/spaces/misbahtv/telco-customer-intelligence)
+[![Gradio](https://img.shields.io/badge/Gradio-Live%20Demo-FF7C00?style=flat&logo=gradio&logoColor=white)](https://huggingface.co/spaces/misbahee/telco-customer-intelligence)
+[![Hugging Face](https://img.shields.io/badge/Hugging%20Face-Deployed-FFD21E?style=flat&logo=huggingface&logoColor=black)](https://huggingface.co/spaces/misbahee/telco-customer-intelligence)
 [![License](https://img.shields.io/badge/License-MIT-green?style=flat)](LICENSE)
 
 <br>
 
-**🔗 [Try the live demo →](https://huggingface.co/spaces/misbahtv/telco-customer-intelligence)**
+**🔗 [Try the live demo →](https://huggingface.co/spaces/misbahee/telco-customer-intelligence)**
 
 <br>
 
@@ -62,7 +62,7 @@ Enter any customer profile and get an instant prediction:
 | | Expected lifetime value ($) |
 | | Actionable business recommendation |
 
-**[→ Open the app](https://huggingface.co/spaces/misbahtv/telco-customer-intelligence)**
+**[→ Open the app](https://huggingface.co/spaces/misbahee/telco-customer-intelligence)**
 
 <br>
 
@@ -397,7 +397,7 @@ The highest-paying customers are churning at the highest rate. Retention offers 
 
 Built as part of an intensive self-directed ML curriculum covering Python, machine learning, and end-to-end deployment.
 
-[![GitHub](https://img.shields.io/badge/GitHub-misbahtv-181717?style=flat&logo=github)](https://github.com/misbahtv)
+[![GitHub](https://img.shields.io/badge/GitHub-misbahee-181717?style=flat&logo=github)](https://github.com/misbahee)
 
 <br>
 
