@@ -1,6 +1,6 @@
 # 📡 Telco Customer Intelligence Platform
 
-> **Predict customer lifetime value and churn risk using machine learning — deployed as a zero-backend React + TypeScript analytics studio and Gradio app.**
+> **Predict customer lifetime value and churn risk using machine learning — deployed as a zero-backend React + TypeScript analytics studio.**
 
 [![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=flat&logo=python&logoColor=white)](https://python.org)
 [![scikit-learn](https://img.shields.io/badge/scikit--learn-1.3+-F7931E?style=flat&logo=scikit-learn&logoColor=white)](https://scikit-learn.org)
@@ -10,7 +10,7 @@
 
 <br>
 
-**🔗 [Try the Interactive Web Studio →](https://churn.centagon.in)** (Vercel preview: [web-six-taupe-90.vercel.app](https://web-six-taupe-90.vercel.app)) · **[Gradio Space →](https://huggingface.co/spaces/misbahee/telco-customer-intelligence)**
+**🔗 [Try the Interactive Web Studio →](https://churn.centagon.in)** · **[Vercel Preview →](https://web-six-taupe-90.vercel.app)**
 
 <br>
 
@@ -31,13 +31,7 @@ This project builds two ML models that answer both questions from a customer pro
 
 ---
 
-## Screenshots"
-
-### Application
-![Application](assets/home.png)
-
-### Prediction Output
-![Prediction](assets/prediction.png)
+## Key Visuals
 
 ### EDA — Churn by Contract Type
 ![EDA](assets/eda.png)
@@ -62,7 +56,7 @@ Enter any customer profile and get an instant prediction:
 | | Expected lifetime value ($) |
 | | Actionable business recommendation |
 
-**[→ Open the app](https://huggingface.co/spaces/misbahee/telco-customer-intelligence)**
+**[→ Open the Interactive Web Studio](https://churn.centagon.in)** · **[Vercel Preview](https://web-six-taupe-90.vercel.app)**
 
 <br>
 
@@ -71,42 +65,41 @@ Enter any customer profile and get an instant prediction:
 ## Architecture
 
 ```
-                        User
+                        User (Browser)
                           │
                           ▼
-               ┌─────────────────────┐
-               │   Gradio Web App    │
-               │      (app.py)       |
-               └─────────┬───────────┘
-                         │
-                         ▼
-               ┌─────────────────────┐
-               │    business.py      │
-               │  (Business Logic)   │
-               └────────┬────────────┘
-                        │
-           ┌────────────┴────────────┐
-           │                         │
-           ▼                         ▼
-┌─────────────────────┐   ┌─────────────────────┐
-│  Regression Model   │   │ Classification Model │
-│  regression_        │   │ classification_      │
-│  pipeline.joblib    │   │ pipeline.joblib      │
-│                     │   │                      │
-│  Predicts           │   │  Predicts            │
-│  TotalCharges       │   │  Churn (Yes/No)      │
-│  (Lifetime Value)   │   │  + Probability       │
-└─────────┬───────────┘   └──────────┬───────────┘
-           │                          │
-           └────────────┬─────────────┘
-                        │
-                        ▼
-           ┌─────────────────────────────┐
-           │      Customer Analysis      │
-           │                             │
-           │  Value • Churn • Risk Tier  │
-           │      • Recommendation       │
-           └─────────────────────────────┘
+               ┌──────────────────────────┐
+               │  React + TS Web Studio   │
+               │        (web/src/)        │
+               └────────────┬─────────────┘
+                            │
+                            ▼
+               ┌──────────────────────────┐
+               │   Client-Side Inference  │
+               │   (telcoInference.ts)    │
+               └────────────┬─────────────┘
+                            │
+             ┌──────────────┴──────────────┐
+             │                             │
+             ▼                             ▼
+┌─────────────────────────┐   ┌─────────────────────────┐
+│    Regression Weights   │   │  Classification Weights │
+│    (models.json)        │   │  (models.json)          │
+│                         │   │                         │
+│  StandardScaler + Poly  │   │  Yeo-Johnson + Scaler   │
+│  + OHE + LinearReg      │   │  + OHE + LogisticReg    │
+│  → TotalCharges (CLV)   │   │  → Churn Probability    │
+└────────────┬────────────┘   └────────────┬────────────┘
+             │                             │
+             └──────────────┬──────────────┘
+                            │
+                            ▼
+               ┌──────────────────────────┐
+               │    Customer Analysis     │
+               │                          │
+               │  Value • Churn • Risk    │
+               │  Tier • Recommendation   │
+               └──────────────────────────┘
 ```
 
 Both models are exported as complete **Scikit-learn Pipelines** — preprocessing, encoding, scaling, and model inference bundled in a single object. Training and inference apply identical transformations with no risk of leakage.
@@ -118,13 +111,7 @@ Both models are exported as complete **Scikit-learn Pipelines** — preprocessin
 ## Project Structure
 
 ```
-telco-churn-ml/
-│
-├── assets/                                 # Screenshots for README
-│   ├── home.png
-│   ├── prediction.png
-│   ├── eda.png
-│   └── confusion_matrix.png
+telco-customer-intelligence/
 │
 ├── data/
 │   └── raw/
@@ -140,15 +127,21 @@ telco-churn-ml/
 │   ├── features.py                         # create_features()
 │   └── business.py                         # analyze_customer()
 │
+├── scripts/
+│   └── export_web_artifacts.py             # Export models, metrics, charts & notebooks
+│
 ├── models/
 │   ├── regression_pipeline.joblib          # Saved regression pipeline
 │   └── classification_pipeline.joblib      # Saved classification pipeline
 │
 ├── reports/
-│   └── figures/                            # All EDA and model plots
+│   └── figures/                            # All 21 EDA and model plots
 │
-├── app/
-│   └── app.py                              # Gradio web app
+├── web/                                    # React + TypeScript + Vite Studio
+│   ├── public/data/                        # Static models.json, evaluation.json, notebooks.json
+│   └── src/
+│       ├── lib/telcoInference.ts           # Exact client-side sklearn + business logic
+│       └── components/                     # Simulator, Model Lab, EDA Gallery, Notebooks
 │
 ├── requirements.txt
 └── README.md
@@ -188,7 +181,7 @@ Business Recommendation
 (Context-aware action based on risk + contract + tenure)
 ```
 
-This design keeps the Gradio app clean — it only handles UI. The business logic is testable, reusable, and independent of the interface.
+This design keeps the UI clean — the business logic is mirrored directly in TypeScript (`web/src/lib/telcoInference.ts`), testable, reusable, and independent of the interface.
 
 <br>
 
@@ -313,34 +306,23 @@ The Telco dataset contains deliberate messiness — every decision is documented
 
 **1. Clone the repo**
 ```bash
-git clone https://github.com/misbahtv/telco-customer-intelligence.git
+git clone https://github.com/misbahee/telco-customer-intelligence.git
 cd telco-customer-intelligence
 ```
 
-**2. Install dependencies**
+**2. Install Python dependencies & export static artifacts**
 ```bash
 pip install -r requirements.txt
+python scripts/export_web_artifacts.py
 ```
 
-**3. Download the dataset**
-
-Get [Telco Customer Churn](https://www.kaggle.com/datasets/blastchar/telco-customer-churn) from Kaggle and place it at:
-```
-data/raw/telco-customer-churn.csv
-```
-
-**4. Run the notebooks in order**
+**3. Launch the React + TypeScript Web Studio**
 ```bash
-jupyter notebook notebooks/01_eda.ipynb
-jupyter notebook notebooks/02_regression.ipynb
-jupyter notebook notebooks/03_classification.ipynb
+cd web
+pnpm install
+pnpm run dev
 ```
-
-**5. Launch the app**
-```bash
-python app/app.py
-```
-Open `http://localhost:7860` in your browser.
+Open `http://localhost:5173` in your browser.
 
 <br>
 
@@ -353,10 +335,9 @@ Open `http://localhost:7860` in your browser.
 | Data manipulation | `pandas`, `numpy` |
 | Visualisation | `matplotlib`, `seaborn` |
 | Machine learning | `scikit-learn` |
-| Web app | `gradio` |
-| Model persistence | `joblib` |
-| Experiment tracking | `mlflow` |
-| Deployment | Hugging Face Spaces |
+| Frontend | `React 19`, `TypeScript`, `Vite`, `Tailwind CSS v4` |
+| Model persistence | `joblib` → static `models.json` |
+| Deployment | Vercel (`churn.centagon.in`) |
 
 <br>
 
