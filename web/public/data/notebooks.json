@@ -1,0 +1,1043 @@
+[
+  {
+    "id": "01_eda",
+    "filename": "01_eda.ipynb",
+    "title": "01 \u00b7 Exploratory Data Analysis",
+    "summary": "Data quality audit, distributions, skewness, and 5 retention insights across 7,043 customers.",
+    "cellCount": 50,
+    "imageCount": 11,
+    "cells": [
+      {
+        "type": "markdown",
+        "source": "# Telco Customer Churn \u2014 Exploratory Data Analysis\n\n**Author:** Misbah T V\n\n**Dataset:** IBM Telco Customer Churn (Kaggle)\n\n**Last updated:**  June 2026\n\n---\n\n## Business Context\n\nCustomer churn \u2014 when a customer stops using a service \u2014 is one of the most costly problems a telecom company faces. Acquiring a new customer costs 5\u201310x more than retaining an existing one. By identifying *which* customers are at risk of churning, a business can intervene proactively with targeted retention offers.\n\nThis notebook is the first step in a two-part ML project:\n- **Regression model** \u2014 predict `TotalCharges` (a proxy for customer lifetime value)\n- **Classification model** \u2014 predict `Churn` (Yes/No) to flag at-risk customers\n\n## Objectives\n\n1. Understand the structure and quality of the dataset\n2. Identify and document all data quality issues\n3. Uncover patterns that distinguish churned from retained customers\n4. Generate business insights to guide feature engineering\n5. Prepare the dataset for predictive modeling\n\n## Notebook Structure\n\n| Section | Description |\n|---|---|\n| 1. Setup & Data Loading | Import libraries, load dataset |\n| 2. Data Overview | Shape, dtypes, basic statistics |\n| 3. Data Quality | Missing values, type issues, skewness |\n| 4. Churn Analysis | Churn rate, patterns by tenure and charges |\n| 5. Categorical Analysis | Churn by contract, internet service, payment method |\n| 6. Correlation Analysis | Relationships between numeric features |\n| 7. Key Findings | Summary of all insights for modeling |",
+        "outputs": []
+      },
+      {
+        "type": "markdown",
+        "source": "## 1. Setup & Data Loading\n\nWe load the Telco Customer Churn dataset \u2014 a real IBM dataset containing \n7,043 customer records and 21 features covering demographics, subscribed \nservices, billing details, and churn status.",
+        "outputs": []
+      },
+      {
+        "type": "code",
+        "source": "import pandas as pd\nimport matplotlib.pyplot as plt \nimport seaborn as sns",
+        "outputs": []
+      },
+      {
+        "type": "code",
+        "source": "df=pd.read_csv('../data/raw/telco-customer-churn.csv')\ndf.head()",
+        "outputs": [
+          {
+            "type": "text",
+            "text": "   customerID  gender  SeniorCitizen Partner Dependents  tenure PhoneService  \\\n0  7590-VHVEG  Female              0     Yes         No       1           No   \n1  5575-GNVDE    Male              0      No         No      34          Yes   \n2  3668-QPYBK    Male              0      No         No       2          Yes   \n3  7795-CFOCW    Male              0      No         No      45           No   \n4  9237-HQITU  Female              0      No         No       2          Yes   \n\n      MultipleLines InternetService OnlineSecurity  ... DeviceProtection  \\\n0  No phone service             DSL             No  ...               No   \n1                No             DSL            Yes  ...              Yes   \n2                No             DSL            Yes  ...               No   \n3  No phone service             DSL            Yes  ...              Yes   \n4                No     Fiber optic             No  ...               No   \n\n  TechSupport StreamingTV StreamingMovies        Contract PaperlessBilling  \\\n0          No          No              No  Month-to-month              Yes   \n1          No          No              No        One year               No   \n2          No          No              No  Month-to-month              Yes   \n3         Yes          No              No        One year               No   \n4          No          No              No  Month-to-month              Yes   \n\n               PaymentMethod MonthlyCharges  TotalCharges Churn  \n0           Electronic check          29.85         29.85    No  \n1               Mailed check          56.95        1889.5    No  \n2               Mailed check          53.85        108.15   Yes  \n3  Bank transfer (automatic)          42.30       1840.75    No  \n4           Electronic check          70.70        151.65   Yes  \n\n[5 rows x 21 columns]"
+          }
+        ]
+      },
+      {
+        "type": "code",
+        "source": "df.shape",
+        "outputs": [
+          {
+            "type": "text",
+            "text": "(7043, 21)"
+          }
+        ]
+      },
+      {
+        "type": "markdown",
+        "source": "The dataset contains:\n- **7,043 observations** (customer records)\n- **21 features** (demographics, services, billing, and churn status)",
+        "outputs": []
+      },
+      {
+        "type": "markdown",
+        "source": "---\n## 2. Data Overview\n\n### 2.1 Dataset Shape & Data Types",
+        "outputs": []
+      },
+      {
+        "type": "code",
+        "source": "df.info()",
+        "outputs": [
+          {
+            "type": "text",
+            "text": "<class 'pandas.DataFrame'>\nRangeIndex: 7043 entries, 0 to 7042\nData columns (total 21 columns):\n #   Column            Non-Null Count  Dtype  \n---  ------            --------------  -----  \n 0   customerID        7043 non-null   str    \n 1   gender            7043 non-null   str    \n 2   SeniorCitizen     7043 non-null   int64  \n 3   Partner           7043 non-null   str    \n 4   Dependents        7043 non-null   str    \n 5   tenure            7043 non-null   int64  \n 6   PhoneService      7043 non-null   str    \n 7   MultipleLines     7043 non-null   str    \n 8   InternetService   7043 non-null   str    \n 9   OnlineSecurity    7043 non-null   str    \n 10  OnlineBackup      7043 non-null   str    \n 11  DeviceProtection  7043 non-null   str    \n 12  TechSupport       7043 non-null   str    \n 13  StreamingTV       7043 non-null   str    \n 14  StreamingMovies   7043 non-null   str    \n 15  Contract          7043 non-null   str    \n 16  PaperlessBilling  7043 non-null   str    \n 17  PaymentMethod     7043 non-null   str    \n 18  MonthlyCharges    7043 non-null   float64\n 19  TotalCharges      7043 non-null   str    \n 20  Churn             7043 non-null   str    \ndtypes: float64(1), int64(2), str(18)\nmemory usage: 1.1 MB\n"
+          }
+        ]
+      },
+      {
+        "type": "markdown",
+        "source": "\n> **Note:** Pay close attention to `TotalCharges` \u2014 it appears as `object` (string) instead of `float64`. This is a data quality issue we will fix in Section 3.",
+        "outputs": []
+      },
+      {
+        "type": "markdown",
+        "source": "### 2.2 Numeric Feature Statistics",
+        "outputs": []
+      },
+      {
+        "type": "code",
+        "source": "df.describe().T",
+        "outputs": [
+          {
+            "type": "text",
+            "text": "                 count       mean        std    min   25%    50%    75%  \\\nSeniorCitizen   7043.0   0.162147   0.368612   0.00   0.0   0.00   0.00   \ntenure          7043.0  32.371149  24.559481   0.00   9.0  29.00  55.00   \nMonthlyCharges  7043.0  64.761692  30.090047  18.25  35.5  70.35  89.85   \n\n                   max  \nSeniorCitizen     1.00  \ntenure           72.00  \nMonthlyCharges  118.75  "
+          }
+        ]
+      },
+      {
+        "type": "markdown",
+        "source": "Key observations from the numeric summary:\n- `tenure` ranges from 0 to 72 months \u2014 customers span from brand new to 6-year veterans\n- `MonthlyCharges` ranges from \\$18 to \\$118 \u2014 wide spread suggesting multiple service tiers\n- `SeniorCitizen` has a mean of 0.16, meaning only ~16% of customers are seniors",
+        "outputs": []
+      },
+      {
+        "type": "markdown",
+        "source": "### 2.3 Categorical Feature Overview\n",
+        "outputs": []
+      },
+      {
+        "type": "code",
+        "source": "df.describe(include='str').T",
+        "outputs": [
+          {
+            "type": "text",
+            "text": "                 count unique               top  freq\ncustomerID        7043   7043        7590-VHVEG     1\ngender            7043      2              Male  3555\nPartner           7043      2                No  3641\nDependents        7043      2                No  4933\nPhoneService      7043      2               Yes  6361\nMultipleLines     7043      3                No  3390\nInternetService   7043      3       Fiber optic  3096\nOnlineSecurity    7043      3                No  3498\nOnlineBackup      7043      3                No  3088\nDeviceProtection  7043      3                No  3095\nTechSupport       7043      3                No  3473\nStreamingTV       7043      3                No  2810\nStreamingMovies   7043      3                No  2785\nContract          7043      3    Month-to-month  3875\nPaperlessBilling  7043      2               Yes  4171\nPaymentMethod     7043      4  Electronic check  2365\nTotalCharges      7043   6531              20.2    11\nChurn             7043      2                No  5174"
+          }
+        ]
+      },
+      {
+        "type": "markdown",
+        "source": "From the categorical summary, the typical customer profile is:\n- **Gender:** Nearly balanced \u2014 50.5% Male, 49.5% Female (gender is unlikely to be a strong predictor)\n- **Contract:** 55% are on month-to-month contracts \u2014 the most flexible but highest-risk segment for churn\n- **Payment:** 33.6% use electronic check \u2014 the most common single payment method\n- **Internet:** 44% use Fiber optic \u2014 the premium (and more expensive) tier\n- **TotalCharges:** Has 6,531 unique values stored as strings \u2014 will require numerical type conversion before modeling",
+        "outputs": []
+      },
+      {
+        "type": "markdown",
+        "source": "### 2.4 Categorical Value Distributions\n\nThe following breakdown shows the proportion of each category across all string columns. This helps identify any columns with dominant categories that may be uninformative for modeling.",
+        "outputs": []
+      },
+      {
+        "type": "code",
+        "source": "cols=df.select_dtypes(include='str').columns\ncols=cols.drop('customerID')\nfor col in cols:\n    print(df[col].value_counts(normalize=True))\n    print('\\n')",
+        "outputs": [
+          {
+            "type": "text",
+            "text": "gender\nMale      0.504756\nFemale    0.495244\nName: proportion, dtype: float64\n\n\nPartner\nNo     0.516967\nYes    0.483033\nName: proportion, dtype: float64\n\n\nDependents\nNo     0.700412\nYes    0.299588\nName: proportion, dtype: float64\n\n\nPhoneService\nYes    0.903166\nNo     0.096834\nName: proportion, dtype: float64\n\n\nMultipleLines\nNo                  0.481329\nYes                 0.421837\nNo phone service    0.096834\nName: proportion, dtype: float64\n\n\nInternetService\nFiber optic    0.439585\nDSL            0.343746\nNo             0.216669\nName: proportion, dtype: float64\n\n\nOnlineSecurity\nNo                     0.496663\nYes                    0.286668\nNo internet service    0.216669\nName: proportion, dtype: float64\n\n\nOnlineBackup\nNo                     0.438450\nYes                    0.344881\nNo internet service    0.216669\nName: proportion, dtype: float64\n\n\nDeviceProtection\nNo                     0.439443\nYes                    0.343888\nNo internet service    0.216669\nName: proportion, dtype: float64\n\n\nTechSupport\nNo                     0.493114\nYes                    0.290217\nNo internet service    0.216669\nName: proportion, dtype: float64\n\n\nStreamingTV\nNo                     0.398978\nYes                    0.384353\nNo internet service    0.216669\nName: proportion, dtype: float64\n\n\nStreamingMovies\nNo                     0.395428\nYes                    0.387903\nNo internet service    0.216669\nName: proportion, dtype: float64\n\n\nContract\nMonth-to-month    0.550192\nTwo year          0.240664\nOne year          0.209144\nName: proportion, dtype: float64\n\n\nPaperlessBilling\nYes    0.592219\nNo     0.407781\nName: proportion, dtype: float64\n\n\nPaymentMethod\nElectronic check             0.335794\nMailed check                 0.228880\nBank transfer (automatic)    0.219225\nCredit card (automatic)      0.216101\nName: proportion, dtype: float64\n\n\nTotalCharges\n20.2      0.001562\n          0.001562\n19.75     0.001278\n19.9      0.001136\n20.05     0.001136\n            ...   \n1990.5    0.000142\n7362.9    0.000142\n346.45    0.000142\n306.6     0.000142\n6844.5    0.000142\nName: proportion, Length: 6531, dtype: float64\n\n\nChurn\nNo     0.73463\nYes    0.26537\nName: proportion, dtype: float64\n\n\n"
+          }
+        ]
+      },
+      {
+        "type": "markdown",
+        "source": "---\n## 3. Data Quality Assessment\n\n### 3.1 Fixing TotalCharges Data Type\n\n`TotalCharges` was stored as a string due to blank entries (spaces `' '`) for customers with `tenure = 0`. We use `pd.to_numeric(errors='coerce')` to convert it \u2014 this turns blank strings into `NaN` so we can handle them explicitly.",
+        "outputs": []
+      },
+      {
+        "type": "code",
+        "source": "df['TotalCharges']=pd.to_numeric(df['TotalCharges'],errors='coerce')",
+        "outputs": []
+      },
+      {
+        "type": "markdown",
+        "source": "### 3.2 Skewness Analysis",
+        "outputs": []
+      },
+      {
+        "type": "code",
+        "source": "df.skew(numeric_only=True)",
+        "outputs": [
+          {
+            "type": "text",
+            "text": "SeniorCitizen     1.833633\ntenure            0.239540\nMonthlyCharges   -0.220524\nTotalCharges      0.961642\ndtype: float64"
+          }
+        ]
+      },
+      {
+        "type": "markdown",
+        "source": "\n| Feature | Skewness | Interpretation |\n|---|---|---|\n| SeniorCitizen | 1.83 | Highly right-skewed \u2014 only 16% are seniors |\n| TotalCharges | 0.96 | Moderately right-skewed \u2014 consider log-transform for modeling |\n| tenure | 0.24 | Near-symmetric |\n| MonthlyCharges | -0.22 | Near-symmetric |",
+        "outputs": []
+      },
+      {
+        "type": "markdown",
+        "source": "### 3.3 Missing Values",
+        "outputs": []
+      },
+      {
+        "type": "code",
+        "source": "df.isnull().mean()*100",
+        "outputs": [
+          {
+            "type": "text",
+            "text": "customerID          0.000000\ngender              0.000000\nSeniorCitizen       0.000000\nPartner             0.000000\nDependents          0.000000\ntenure              0.000000\nPhoneService        0.000000\nMultipleLines       0.000000\nInternetService     0.000000\nOnlineSecurity      0.000000\nOnlineBackup        0.000000\nDeviceProtection    0.000000\nTechSupport         0.000000\nStreamingTV         0.000000\nStreamingMovies     0.000000\nContract            0.000000\nPaperlessBilling    0.000000\nPaymentMethod       0.000000\nMonthlyCharges      0.000000\nTotalCharges        0.156183\nChurn               0.000000\ndtype: float64"
+          }
+        ]
+      },
+      {
+        "type": "code",
+        "source": "df[df['TotalCharges'].isnull()][['tenure','MonthlyCharges','TotalCharges']]",
+        "outputs": [
+          {
+            "type": "text",
+            "text": "      tenure  MonthlyCharges  TotalCharges\n488        0           52.55           NaN\n753        0           20.25           NaN\n936        0           80.85           NaN\n1082       0           25.75           NaN\n1340       0           56.05           NaN\n3331       0           19.85           NaN\n3826       0           25.35           NaN\n4380       0           20.00           NaN\n5218       0           19.70           NaN\n6670       0           73.35           NaN\n6754       0           61.90           NaN"
+          }
+        ]
+      },
+      {
+        "type": "markdown",
+        "source": "\nAfter the type conversion, `TotalCharges` shows **0.16% missing** (11 records). These are new customers with `tenure = 0` \u2014 they have been billed a monthly charge but have no total charges yet.\n\n**Decision:** We will impute these with `0` since a customer with `tenure = 0` logically has `TotalCharges = 0`. This is documented here so any reader of this notebook understands why we did not simply drop these rows.",
+        "outputs": []
+      },
+      {
+        "type": "code",
+        "source": "df['TotalCharges'] = df['TotalCharges'].fillna(0)",
+        "outputs": []
+      },
+      {
+        "type": "markdown",
+        "source": "### 3.4 Outlier Check\n\nLet's inspect the distribution of `MonthlyCharges` and `TotalCharges` to check for any extreme outliers that might indicate data errors.",
+        "outputs": []
+      },
+      {
+        "type": "code",
+        "source": "fig, axes = plt.subplots(1, 2, figsize=(10, 4))\nsns.boxplot(df['MonthlyCharges'], ax=axes[0])\naxes[0].set_title('Monthly Charges Distribution')\naxes[0].set_xlabel('Monthly Charges ($)')\nsns.boxplot(df['TotalCharges'], ax=axes[1])\naxes[1].set_title('Total Charges Distribution')\naxes[1].set_xlabel('Total Charges ($)')\nplt.tight_layout()\nplt.savefig('../reports/figures/charges_distributions.png', bbox_inches='tight')\nplt.show()",
+        "outputs": [
+          {
+            "type": "image",
+            "src": "/data/charts/nb_01_eda_1.png"
+          }
+        ]
+      },
+      {
+        "type": "markdown",
+        "source": "**Observation:** \nThe boxplots show a right-skewed distribution for `TotalCharges`, which aligns with our skewness analysis. There are no extreme mathematical outliers or corrupted data points (like negative charges) that require removal or correction.",
+        "outputs": []
+      },
+      {
+        "type": "markdown",
+        "source": "---\n## 4. Churn Analysis\n\n### 4.1 Overall Churn Rate\n\nWe first look at the overall churn distribution. This immediately tells us whether we have a class imbalance problem \u2014 which directly affects which metrics we should use for model evaluation.",
+        "outputs": []
+      },
+      {
+        "type": "code",
+        "source": "sns.countplot(x='Churn', data=df)\nplt.title('Distribution of Customer Churn')\nplt.xlabel('Churn')\nplt.ylabel('Number of Customers')\nplt.tight_layout()\nplt.savefig('../reports/figures/churn_distribution.png', bbox_inches='tight')\nplt.show()",
+        "outputs": [
+          {
+            "type": "image",
+            "src": "/data/charts/nb_01_eda_2.png"
+          }
+        ]
+      },
+      {
+        "type": "code",
+        "source": "df['Churn'].value_counts(normalize=True)*100",
+        "outputs": [
+          {
+            "type": "text",
+            "text": "Churn\nNo     73.463013\nYes    26.536987\nName: proportion, dtype: float64"
+          }
+        ]
+      },
+      {
+        "type": "markdown",
+        "source": "| Metric | Value |\n|---|---|\n| Total Customers | 7,043 |\n| Churned | 1,869 |\n| Retained | 5,174 |\n| Churn Rate | 26.5% |",
+        "outputs": []
+      },
+      {
+        "type": "markdown",
+        "source": "**The dataset is imbalanced:** 73.5% of customers did not churn vs 26.5% who did.\n\nThis is significant for modeling because:\n- A naive model that predicts 'No churn' for everyone would achieve **73.5% accuracy** \u2014 which sounds good but is completely useless\n- We must use **Precision, Recall, F1, and AUC-ROC** as our evaluation metrics, not raw accuracy\n- We will need to address the imbalance using `class_weight='balanced'` or SMOTE during modeling",
+        "outputs": []
+      },
+      {
+        "type": "markdown",
+        "source": "### 4.2 Tenure vs Churn\n\nTenure (how long a customer has been with the company) is expected to be one of the strongest predictors of churn.",
+        "outputs": []
+      },
+      {
+        "type": "code",
+        "source": "sns.boxplot(x='Churn', y='tenure', data=df)\nplt.title('Customer Tenure by Churn Status')\nplt.xlabel('Churn')\nplt.ylabel('Tenure (months)')\nplt.tight_layout()\nplt.savefig('../reports/figures/tenure_vs_churn.png', bbox_inches='tight')\nplt.show()",
+        "outputs": [
+          {
+            "type": "image",
+            "src": "/data/charts/nb_01_eda_3.png"
+          }
+        ]
+      },
+      {
+        "type": "markdown",
+        "source": "**Key insight:** Customers who churned had significantly lower median tenure (~10 months) compared to retained customers (~38 months).\n\nThis tells us that **the first year is the highest-risk period** for churn. If the company can retain customers past the 12-month mark, they are far more likely to stay long-term. This will make `tenure` one of the most important features in our model.",
+        "outputs": []
+      },
+      {
+        "type": "markdown",
+        "source": "### 4.3 Monthly Charges vs Churn\n\nWe examine whether customers who churned were paying more or less than those who stayed.",
+        "outputs": []
+      },
+      {
+        "type": "code",
+        "source": "sns.boxplot(x='Churn', y='MonthlyCharges', data=df)\nplt.title('Monthly Charges by Churn Status')\nplt.xlabel('Churn')\nplt.ylabel('Monthly Charges ($)')\nplt.tight_layout()\nplt.savefig('../reports/figures/monthly_charges_vs_churn.png', bbox_inches='tight')\nplt.show()",
+        "outputs": [
+          {
+            "type": "image",
+            "src": "/data/charts/nb_01_eda_4.png"
+          }
+        ]
+      },
+      {
+        "type": "markdown",
+        "source": "**Key insight:** Churned customers had higher median monthly charges (~\\$79) compared to retained customers (~\\$61).\n\nThis suggests that customers on expensive plans \u2014 likely Fiber optic internet with multiple add-ons \u2014 are more likely to leave. This could indicate **price sensitivity** or **unmet expectations** from premium-tier customers. `MonthlyCharges` will be an important feature for the churn classifier.",
+        "outputs": []
+      },
+      {
+        "type": "markdown",
+        "source": "---\n## 5. Churn by Categorical Features\n\nWe now examine churn rates across the most business-relevant categorical variables: contract type, internet service type, online security, tech support, and payment method.",
+        "outputs": []
+      },
+      {
+        "type": "code",
+        "source": "analysis_cols = ['InternetService', 'TechSupport', 'OnlineSecurity', 'OnlineBackup', 'Contract', 'PaymentMethod']\n\nfor col in analysis_cols:\n    ax = sns.barplot(\n        data=df,\n        x=col,\n        y=(df['Churn'] == 'Yes').astype(int),\n        errorbar=None\n    )\n    plt.title(f'Churn Rate by {col}')\n    plt.xlabel(col)\n    plt.ylabel('Churn Rate')\n    plt.xticks(rotation=30, ha='right')\n    plt.tight_layout()\n    plt.savefig(f'../reports/figures/churn_by_{col.lower()}.png', bbox_inches='tight')\n    plt.show()",
+        "outputs": [
+          {
+            "type": "image",
+            "src": "/data/charts/nb_01_eda_5.png"
+          },
+          {
+            "type": "image",
+            "src": "/data/charts/nb_01_eda_6.png"
+          },
+          {
+            "type": "image",
+            "src": "/data/charts/nb_01_eda_7.png"
+          },
+          {
+            "type": "image",
+            "src": "/data/charts/nb_01_eda_8.png"
+          },
+          {
+            "type": "image",
+            "src": "/data/charts/nb_01_eda_9.png"
+          },
+          {
+            "type": "image",
+            "src": "/data/charts/nb_01_eda_10.png"
+          }
+        ]
+      },
+      {
+        "type": "markdown",
+        "source": "**Key insights from categorical analysis:**\n\n| Feature | Highest Churn Group | Churn Rate | Lowest Churn Group | Churn Rate |\n|---|---|---|---|---|\n| Contract | Month-to-month | ~42% | Two year | ~3% |\n| InternetService | Fiber optic | ~42% | No internet | ~7% |\n| OnlineSecurity | No security | ~42% | Has security | ~15% |\n| TechSupport | No support | ~42% | Has support | ~15% |\n| PaymentMethod | Electronic check | ~45% | Credit card (auto) | ~15% |\n\n**Business interpretation:**\n- **Contract type is the single strongest churn signal.** Customers locked into annual or biennial contracts almost never leave. The company should invest in converting month-to-month customers to longer contracts.\n- **Fiber optic customers churn at 6x the rate of customers with no internet.** Despite being on the premium tier, they are the most dissatisfied \u2014 likely due to pricing or service quality issues.\n- **Customers without online security or tech support churn at nearly 3x the rate.** These add-on services dramatically improve retention \u2014 bundling them could be a high-ROI retention strategy.\n- **Electronic check users churn at 3x the rate of automatic payment users.** Customers on automatic payments are more 'locked in' behaviorally.",
+        "outputs": []
+      },
+      {
+        "type": "markdown",
+        "source": "---\n## 6. Correlation Analysis\n\nWe encode `Churn` numerically (Yes=1, No=0) and examine correlations between all numeric features. This helps us identify:\n- Which numeric features are most related to churn\n- Which features are highly correlated with each other (multicollinearity risk for linear models)",
+        "outputs": []
+      },
+      {
+        "type": "code",
+        "source": "df_encoded = df.copy()\ndf_encoded['Churn'] = df_encoded['Churn'].replace({'Yes': 1, 'No': 0}).astype(int)",
+        "outputs": []
+      },
+      {
+        "type": "code",
+        "source": "corr_df=df_encoded.corr(numeric_only=True)\ncorr_df",
+        "outputs": [
+          {
+            "type": "text",
+            "text": "                SeniorCitizen    tenure  MonthlyCharges  TotalCharges  \\\nSeniorCitizen        1.000000  0.016567        0.220173      0.103006   \ntenure               0.016567  1.000000        0.247900      0.826178   \nMonthlyCharges       0.220173  0.247900        1.000000      0.651174   \nTotalCharges         0.103006  0.826178        0.651174      1.000000   \nChurn                0.150889 -0.352229        0.193356     -0.198324   \n\n                   Churn  \nSeniorCitizen   0.150889  \ntenure         -0.352229  \nMonthlyCharges  0.193356  \nTotalCharges   -0.198324  \nChurn           1.000000  "
+          }
+        ]
+      },
+      {
+        "type": "code",
+        "source": "sns.heatmap(corr_df, cmap='coolwarm', annot=True, fmt='.2f')\nplt.title('Correlation Matrix of Numeric Features')\nplt.tight_layout()\nplt.savefig('../reports/figures/correlation_heatmap.png', bbox_inches='tight')\nplt.show()",
+        "outputs": [
+          {
+            "type": "image",
+            "src": "/data/charts/nb_01_eda_11.png"
+          }
+        ]
+      },
+      {
+        "type": "markdown",
+        "source": "**Correlation findings:**\n\n- `tenure` and `TotalCharges` are highly correlated (r \u2248 0.83) \u2014 this is expected since `TotalCharges \u2248 tenure \u00d7 MonthlyCharges`. For linear models, we may need to drop one or use regularization to handle multicollinearity.\n- `Churn` correlates negatively with `tenure` (r \u2248 -0.35) \u2014 longer-tenured customers are less likely to churn, confirming our earlier finding.\n- `Churn` correlates positively with `MonthlyCharges` (r \u2248 0.19) \u2014 higher charges \u2192 higher churn risk.\n- `MonthlyCharges` and `TotalCharges` are moderately correlated (r \u2248 0.65) \u2014 not perfectly collinear since `TotalCharges` also depends on tenure.",
+        "outputs": []
+      },
+      {
+        "type": "markdown",
+        "source": "---\n## 7. Key Findings & Modeling Implications\n\nThis section summarises every insight from the EDA in a format that directly informs the modeling decisions in the next notebooks.\n\n### 7.1 Data Quality Issues Resolved\n\n| Issue | Resolution |\n|---|---|\n| `TotalCharges` stored as string | Converted with `pd.to_numeric(errors='coerce')` |\n| 11 blank `TotalCharges` values (tenure=0) | Imputed with 0 \u2014 logically correct |\n| `SeniorCitizen` encoded as 0/1 not Yes/No | Noted \u2014 treat as numeric or recode consistently |\n\n### 7.2 Top 5 Business Insights\n\n1. **Contract type is the #1 churn predictor.** Month-to-month customers churn at 42% vs 3% for two-year contract customers. Retention strategy: incentivize contract upgrades.\n2. **The first 12 months are critical.** Median churner tenure is ~10 months. The company needs a strong onboarding and early-engagement program.\n3. **Fiber optic customers are churning despite paying the most.** This points to a product-market fit problem at the premium tier \u2014 possibly pricing, speed, or reliability issues.\n4. **Security and support add-ons dramatically reduce churn.** Customers with OnlineSecurity or TechSupport churn at half the rate. Bundling these could be a high-ROI retention tactic.\n5. **Electronic check users are 3x more likely to churn than auto-pay users.** Moving customers to automatic payments reduces churn risk \u2014 possibly through a small discount incentive.\n\n### 7.3 Feature Engineering Recommendations\n\n| Feature | Recommendation |\n|---|---|\n| `tenure` | Bin into groups: 0\u201312, 13\u201324, 25\u201348, 49+ months |\n| `TotalCharges` | Log-transform to reduce right skew (skewness = 0.96) |\n| `MonthlyCharges` | Keep as-is \u2014 near-symmetric |\n| `Contract`, `InternetService` | Critical \u2014 include as top-priority features |\n| `tenure \u00d7 MonthlyCharges` | Could engineer as a `expected_total` feature to capture CLV |\n\n### 7.4 Modeling Considerations\n\n- **Class imbalance (26% churn):** Use `class_weight='balanced'` or SMOTE. Do not use accuracy as the primary metric \u2014 use F1 and AUC-ROC.\n- **Multicollinearity:** `tenure` and `TotalCharges` are highly correlated (r=0.83). Use Ridge or Lasso regularization for linear models.\n- **Evaluation priority:** For the churn classifier, prioritise **Recall** \u2014 a false negative (missed churner) costs more than a false positive (unnecessary retention offer).\n\n---\n*Next: [02_regression.ipynb \u2014 TotalCharges Prediction Model](./02_regression.ipynb)*",
+        "outputs": []
+      }
+    ]
+  },
+  {
+    "id": "02_regression",
+    "filename": "02_regression.ipynb",
+    "title": "02 \u00b7 Customer Value Regression",
+    "summary": "4-phase experiment predicting TotalCharges (R\u00b2 = 0.9032) and documenting the Feature Set B analytical finding.",
+    "cellCount": 45,
+    "imageCount": 4,
+    "cells": [
+      {
+        "type": "markdown",
+        "source": "# Telco Customer Churn \u2014 Regression Model\n**Predicting `TotalCharges` as a proxy for Customer Lifetime Value**\n\n**Author:** Misbah T V\n\n**Dataset:** IBM Telco Customer Churn (Kaggle)\n\n**Last updated:** June 2026\n\n---\n\n## Business Context\n\n`TotalCharges` represents the total amount a customer has paid over their lifetime with the company \u2014 making it a direct proxy for **Customer Lifetime Value (CLV)**. Accurately predicting CLV allows the business to:\n- Identify high-value customers worth investing in for retention\n- Estimate the revenue impact of churn before it happens\n- Prioritise retention spend on customers with the highest predicted value\n\n## Notebook Structure\n\n| Phase | Question | Models |\n|---|---|---|\n| 1 \u2014 Baseline | Can a linear model beat a naive baseline? | Dummy, Linear Regression |\n| 2 \u2014 Regularization | Does regularization improve performance? | Ridge, Lasso, ElasticNet |\n| 3 \u2014 Feature Set | Does adding interaction terms help? | All models on Feature Set B |\n| 4 \u2014 Final Analysis | Which model wins and why? | Diagnostics on best model |\n\n---\n*Previous: [01_eda.ipynb \u2014 Exploratory Data Analysis](./01_eda.ipynb)*",
+        "outputs": []
+      },
+      {
+        "type": "markdown",
+        "source": "---\n## 1. Setup & Data Loading",
+        "outputs": []
+      },
+      {
+        "type": "code",
+        "source": "import pandas as pd\nimport numpy as np\nimport matplotlib.pyplot as plt\nimport seaborn as sns\nimport warnings\nwarnings.filterwarnings('ignore')\n\nfrom sklearn.linear_model import LinearRegression, Ridge, Lasso, ElasticNet\nfrom sklearn.dummy import DummyRegressor\nfrom sklearn.preprocessing import StandardScaler, OneHotEncoder, PolynomialFeatures\nfrom sklearn.compose import ColumnTransformer\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.model_selection import train_test_split, GridSearchCV, learning_curve\nfrom sklearn.metrics import r2_score, mean_squared_error, mean_absolute_error\nimport joblib\nimport os",
+        "outputs": []
+      },
+      {
+        "type": "code",
+        "source": "df = pd.read_csv('../data/raw/telco-customer-churn.csv')\nprint(f\"Loaded: {df.shape[0]:,} rows \u00d7 {df.shape[1]} columns\")\ndf.head()",
+        "outputs": [
+          {
+            "type": "text",
+            "text": "Loaded: 7,043 rows \u00d7 21 columns\n"
+          },
+          {
+            "type": "text",
+            "text": "   customerID  gender  SeniorCitizen Partner Dependents  tenure PhoneService  \\\n0  7590-VHVEG  Female              0     Yes         No       1           No   \n1  5575-GNVDE    Male              0      No         No      34          Yes   \n2  3668-QPYBK    Male              0      No         No       2          Yes   \n3  7795-CFOCW    Male              0      No         No      45           No   \n4  9237-HQITU  Female              0      No         No       2          Yes   \n\n      MultipleLines InternetService OnlineSecurity  ... DeviceProtection  \\\n0  No phone service             DSL             No  ...               No   \n1                No             DSL            Yes  ...              Yes   \n2                No             DSL            Yes  ...               No   \n3  No phone service             DSL            Yes  ...              Yes   \n4                No     Fiber optic             No  ...               No   \n\n  TechSupport StreamingTV StreamingMovies        Contract PaperlessBilling  \\\n0          No          No              No  Month-to-month              Yes   \n1          No          No              No        One year               No   \n2          No          No              No  Month-to-month              Yes   \n3         Yes          No              No        One year               No   \n4          No          No              No  Month-to-month              Yes   \n\n               PaymentMethod MonthlyCharges  TotalCharges Churn  \n0           Electronic check          29.85         29.85    No  \n1               Mailed check          56.95        1889.5    No  \n2               Mailed check          53.85        108.15   Yes  \n3  Bank transfer (automatic)          42.30       1840.75    No  \n4           Electronic check          70.70        151.65   Yes  \n\n[5 rows x 21 columns]"
+          }
+        ]
+      },
+      {
+        "type": "markdown",
+        "source": "---\n## 2. Data Cleaning\n\nWe apply the same cleaning steps identified in `01_eda.ipynb`:\n- Convert `TotalCharges` from string to numeric\n- Impute the 11 missing values (all `tenure = 0`) with `0`\n- Drop `customerID` \u2014 not a predictive feature",
+        "outputs": []
+      },
+      {
+        "type": "code",
+        "source": "import sys\nimport os\nsys.path.append(os.path.abspath('..'))\n\nfrom src.preprocessing import clean_telco_data\n\ndf = clean_telco_data(df)\n\ndf['SeniorCitizen'] = df['SeniorCitizen'].map({0: 'No', 1: 'Yes'})\n\nprint(f\"Clean dataset: {df.shape[0]:,} rows \u00d7 {df.shape[1]} columns\")\nprint(f\"Missing values remaining: {df.isnull().sum().sum()}\")",
+        "outputs": [
+          {
+            "type": "text",
+            "text": "Clean dataset: 7,043 rows \u00d7 20 columns\nMissing values remaining: 0\n"
+          }
+        ]
+      },
+      {
+        "type": "markdown",
+        "source": "##### ---\n## 3. Feature Engineering\n\nWe import `create_features()` from `src/features.py` \u2014 the same function used across all notebooks in this project.\n\nIt engineers three features identified as high-signal during EDA:\n\n| Feature | Formula | Rationale |\n|---|---|---|\n| `tenure_group` | Bin tenure into 5 bands | Captures non-linear tenure effects; used for stratified splitting |\n\n> **Note:** `tenure_group` is used for stratified splitting only \u2014 it is not passed as a model feature to avoid redundancy with `tenure`.",
+        "outputs": []
+      },
+      {
+        "type": "code",
+        "source": "from src.features import create_features\n\ndf = create_features(df)\n\nprint(\"Features created:\")\nprint(f\"  tenure_group         : {df['tenure_group'].unique()}\")\ndf[['tenure', 'tenure_group', 'TotalCharges']].head(8)",
+        "outputs": [
+          {
+            "type": "text",
+            "text": "Features created:\n  tenure_group         : <StringArray>\n['0-12', '25-48', '13-24', '61-72', '49-60']\nLength: 5, dtype: str\n"
+          },
+          {
+            "type": "text",
+            "text": "   tenure tenure_group  TotalCharges\n0       1         0-12         29.85\n1      34        25-48       1889.50\n2       2         0-12        108.15\n3      45        25-48       1840.75\n4       2         0-12        151.65\n5       8         0-12        820.50\n6      22        13-24       1949.40\n7      10         0-12        301.90"
+          }
+        ]
+      },
+      {
+        "type": "markdown",
+        "source": "---\n## 4. Define Target, Features & Train-Test Split\n\n**Target:** `TotalCharges`\n**Excluded columns:**\n- `Churn` \u2014 target for the classification notebook\n- `tenure_group` \u2014 engineered for stratification only, redundant with `tenure`\n- `TotalCharges` \u2014 the target itself",
+        "outputs": []
+      },
+      {
+        "type": "code",
+        "source": "\ny = df['TotalCharges']\n\nx = df.drop(columns=['TotalCharges', 'Churn', 'tenure_group'])\n\nnumeric_cols = ['tenure', 'MonthlyCharges']\n\ncategorical_cols = [c for c in x.columns if c not in numeric_cols]\n\nprint(f\"Feature matrix: {x.shape[0]:,} rows \u00d7 {x.shape[1]} features\")\nprint(f\"  Numeric features  ({len(numeric_cols)}): {numeric_cols}\")\nprint(f\"  Categorical features ({len(categorical_cols)}): {categorical_cols}\")",
+        "outputs": [
+          {
+            "type": "text",
+            "text": "Feature matrix: 7,043 rows \u00d7 18 features\n  Numeric features  (2): ['tenure', 'MonthlyCharges']\n  Categorical features (16): ['gender', 'SeniorCitizen', 'Partner', 'Dependents', 'PhoneService', 'MultipleLines', 'InternetService', 'OnlineSecurity', 'OnlineBackup', 'DeviceProtection', 'TechSupport', 'StreamingTV', 'StreamingMovies', 'Contract', 'PaperlessBilling', 'PaymentMethod']\n"
+          }
+        ]
+      },
+      {
+        "type": "code",
+        "source": "# Stratified split on tenure_group to ensure balanced tenure distribution\nx_train, x_test, y_train, y_test = train_test_split(\n    x, y,\n    test_size=0.3,\n    random_state=42,\n    stratify=df['tenure_group']\n)\n\nprint(f\"Train set: {x_train.shape[0]:,} samples ({x_train.shape[0]/len(x)*100:.1f}%)\")\nprint(f\"Test set:  {x_test.shape[0]:,} samples ({x_test.shape[0]/len(x)*100:.1f}%)\")",
+        "outputs": [
+          {
+            "type": "text",
+            "text": "Train set: 4,930 samples (70.0%)\nTest set:  2,113 samples (30.0%)\n"
+          }
+        ]
+      },
+      {
+        "type": "markdown",
+        "source": "---\n## 5. Preprocessor & Helper Functions\n\nWe define:\n1. `scaled_preprocessor` \u2014 the base ColumnTransformer (Feature Set A)\n2. `interaction_preprocessor` \u2014 adds `tenure \u00d7 MonthlyCharges` interaction term (Feature Set B)\n3. `evaluate_model()` \u2014 returns a consistent metrics dictionary for all experiments",
+        "outputs": []
+      },
+      {
+        "type": "code",
+        "source": "# \u2500\u2500 Feature Set A preprocessor \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nscaled_preprocessor = ColumnTransformer(transformers=[\n    ('scaler', StandardScaler(), numeric_cols),\n    ('encoder', OneHotEncoder(handle_unknown='ignore', sparse_output=False), categorical_cols)\n], remainder='drop')\n\n# \u2500\u2500 Feature Set B preprocessor (interaction terms on numerics only) \u2500\u2500\u2500\u2500\u2500\u2500\n# interaction_only=True creates tenure\u00d7MonthlyCharges but NOT tenure\u00b2 or MonthlyCharges\u00b2\n# This is more interpretable and closer to intentional feature engineering\nnumeric_interaction_pipe = Pipeline([\n    ('scaler', StandardScaler()),\n    ('poly', PolynomialFeatures(degree=2, interaction_only=True, include_bias=False))\n])\n\ninteraction_preprocessor = ColumnTransformer(transformers=[\n    ('num', numeric_interaction_pipe, numeric_cols),\n    ('encoder', OneHotEncoder(handle_unknown='ignore', sparse_output=False), categorical_cols)\n], remainder='drop')\n\nprint(\"Preprocessors defined:\")\nprint(\"  scaled_preprocessor     \u2192 Feature Set A (scaled numerics + encoded categoricals)\")\nprint(\"  interaction_preprocessor \u2192 Feature Set B (+ interaction terms on numerics)\")",
+        "outputs": [
+          {
+            "type": "text",
+            "text": "Preprocessors defined:\n  scaled_preprocessor     \u2192 Feature Set A (scaled numerics + encoded categoricals)\n  interaction_preprocessor \u2192 Feature Set B (+ interaction terms on numerics)\n"
+          }
+        ]
+      },
+      {
+        "type": "code",
+        "source": "def evaluate_model(name, pipeline, x_train, x_test, y_train, y_test, extra_info=None):\n    \"\"\"\n    Fit a pipeline and return a metrics dict for train and test sets.\n    extra_info: dict of additional fields to include (e.g. best_params, feature_set)\n    \"\"\"\n    pipeline.fit(x_train, y_train)\n\n    y_train_pred = pipeline.predict(x_train)\n    y_test_pred  = pipeline.predict(x_test)\n\n    def metrics(y_true, y_pred):\n        mse  = mean_squared_error(y_true, y_pred)\n        return {\n            'R\u00b2':   round(r2_score(y_true, y_pred), 4),\n            'RMSE': round(np.sqrt(mse), 2),\n            'MAE':  round(mean_absolute_error(y_true, y_pred), 2),\n        }\n\n    row = {'Model': name}\n    if extra_info:\n        row.update(extra_info)\n    train_m = metrics(y_train, y_train_pred)\n    test_m  = metrics(y_test,  y_test_pred)\n    row.update({f'Train {k}': v for k, v in train_m.items()})\n    row.update({f'Test {k}':  v for k, v in test_m.items()})\n    row['_pipeline']    = pipeline\n    row['_test_pred']   = y_test_pred\n    return row\n\nprint(\"evaluate_model() defined \u2713\")",
+        "outputs": [
+          {
+            "type": "text",
+            "text": "evaluate_model() defined \u2713\n"
+          }
+        ]
+      },
+      {
+        "type": "markdown",
+        "source": "---\n## Phase 1 \u2014 Baseline\n\n**Question:** Can a simple linear model beat a naive baseline?\n\nWe first establish what a model that knows *nothing* would achieve (DummyRegressor), then test whether Linear Regression \u2014 using actual customer features \u2014 can meaningfully exceed it. If it can't, more complex models won't help either.",
+        "outputs": []
+      },
+      {
+        "type": "code",
+        "source": "baseline_models = {\n    'Dummy (mean)': DummyRegressor(strategy='mean'),\n    'Linear Regression': LinearRegression()\n}\n\nbaseline_results = []\n\nfor name, model in baseline_models.items():\n    pipeline = Pipeline([\n        ('preprocessor', scaled_preprocessor),\n        ('model', model)\n    ])\n    result = evaluate_model(name, pipeline, x_train, x_test, y_train, y_test,\n                            extra_info={'Phase': 'Baseline', 'Feature Set': 'A'})\n    baseline_results.append(result)\n\nbaseline_df = pd.DataFrame(baseline_results).drop(columns=['_pipeline', '_test_pred'])\nbaseline_df",
+        "outputs": [
+          {
+            "type": "text",
+            "text": "               Model     Phase Feature Set  Train R\u00b2  Train RMSE  Train MAE  \\\n0       Dummy (mean)  Baseline           A    0.0000     2275.55    1911.91   \n1  Linear Regression  Baseline           A    0.9091      686.25     554.02   \n\n   Test R\u00b2  Test RMSE  Test MAE  \n0  -0.0007    2245.93   1883.88  \n1   0.9029     699.68    562.29  "
+          }
+        ]
+      },
+      {
+        "type": "markdown",
+        "source": "### Phase 1 \u2014 Conclusion\n\n**Question answered:** Yes \u2014 Linear Regression significantly outperforms the naive baseline.\n\nThe Dummy Regressor predicts the mean (`TotalCharges` \u2248 $2,283) for every customer regardless of their profile, achieving R\u00b2 = 0.0 by definition. Linear Regression, using actual customer features, should achieve R\u00b2 > 0.8 \u2014 meaning the model explains more than 80% of the variance in total charges.\n\nThis confirms that customer features carry strong predictive signal for lifetime value. Linear Regression will serve as our reference model for all subsequent experiments.",
+        "outputs": []
+      },
+      {
+        "type": "markdown",
+        "source": "---\n## Phase 2 \u2014 Regularization\n\n**Question:** Does regularization improve on plain Linear Regression?\n\nWe test Ridge (L2), Lasso (L1), and ElasticNet using `GridSearchCV` to find the optimal `alpha` for each. All models use the same `scaled_preprocessor` and the same 5-fold cross-validation \u2014 ensuring a fair comparison.\n\n> **Why regularize?** EDA showed `tenure` and `TotalCharges` are highly correlated (r = 0.83), and our feature set has 15+ one-hot encoded columns. Regularization helps control multicollinearity and prevents overfitting to noise.",
+        "outputs": []
+      },
+      {
+        "type": "code",
+        "source": "alpha_grid = [0.001, 0.01, 0.1, 1, 10, 50, 100, 500]\n\nregularization_experiments = {\n    'Ridge': {\n        'model': Ridge(),\n        'params': {'model__alpha': alpha_grid}\n    },\n    'Lasso': {\n        'model': Lasso(max_iter=50000, tol=0.001),\n        'params': {'model__alpha': alpha_grid}\n    },\n    'ElasticNet': {\n        'model': ElasticNet(max_iter=50000, tol=0.001),\n        'params': {\n            'model__alpha': alpha_grid,\n            'model__l1_ratio': [0.2, 0.5, 0.8]\n        }\n    }\n}\n\nregularization_results = []\n\nfor name, experiment in regularization_experiments.items():\n    pipeline = Pipeline([\n        ('preprocessor', scaled_preprocessor),\n        ('model', experiment['model'])\n    ])\n\n    grid = GridSearchCV(\n        estimator=pipeline,\n        param_grid=experiment['params'],\n        cv=5,\n        scoring='r2',\n        n_jobs=-1\n    )\n    grid.fit(x_train, y_train)\n\n    best_pipeline = grid.best_estimator_\n    result = evaluate_model(\n        name, best_pipeline, x_train, x_test, y_train, y_test,\n        extra_info={\n            'Phase': 'Regularization',\n            'Feature Set': 'A',\n            'Best Params': str(grid.best_params_),\n            'CV R\u00b2': round(grid.best_score_, 4)\n        }\n    )\n    regularization_results.append(result)\n    print(f\"{name:12s} \u2192 best params: {grid.best_params_} | CV R\u00b2: {grid.best_score_:.4f}\")\n\nregularization_df = pd.DataFrame(regularization_results).drop(columns=['_pipeline', '_test_pred'])\nregularization_df",
+        "outputs": [
+          {
+            "type": "text",
+            "text": "Ridge        \u2192 best params: {'model__alpha': 10} | CV R\u00b2: 0.9079\nLasso        \u2192 best params: {'model__alpha': 1} | CV R\u00b2: 0.9079\nElasticNet   \u2192 best params: {'model__alpha': 0.01, 'model__l1_ratio': 0.8} | CV R\u00b2: 0.9079\n"
+          },
+          {
+            "type": "text",
+            "text": "        Model           Phase Feature Set  \\\n0       Ridge  Regularization           A   \n1       Lasso  Regularization           A   \n2  ElasticNet  Regularization           A   \n\n                                      Best Params   CV R\u00b2  Train R\u00b2  \\\n0                            {'model__alpha': 10}  0.9079     0.909   \n1                             {'model__alpha': 1}  0.9079     0.909   \n2  {'model__alpha': 0.01, 'model__l1_ratio': 0.8}  0.9079     0.909   \n\n   Train RMSE  Train MAE  Test R\u00b2  Test RMSE  Test MAE  \n0      686.32     554.27   0.9029     699.78    562.56  \n1      686.36     553.91   0.9030     699.42    562.01  \n2      686.31     554.26   0.9029     699.77    562.55  "
+          }
+        ]
+      },
+      {
+        "type": "markdown",
+        "source": "### Phase 2 \u2014 Conclusion\n\n**Question answered:** Regularization provides marginal but consistent improvement.\n\nRidge, Lasso, and ElasticNet all slightly outperform plain Linear Regression, confirming there is mild multicollinearity in the feature set that regularization helps control. The fact that improvement is *small* tells us the dataset is relatively well-conditioned \u2014 there are no severely redundant features dominating the model.\n\n**Lasso is particularly interesting** \u2014 it performs competitively while potentially zeroing out low-signal features, giving us a more interpretable model. We will examine its coefficients in Phase 4.",
+        "outputs": []
+      },
+      {
+        "type": "markdown",
+        "source": "---\n## Phase 3 \u2014 Feature Set Comparison\n\n**Question:** Does adding interaction terms improve every model?\n\nSo far all experiments used **Feature Set A** \u2014 original numeric and categorical features. We now create **Feature Set B** by adding `PolynomialFeatures(interaction_only=True)` to the numeric columns only.\n\n| | Feature Set A | Feature Set B |\n|---|---|---|\n| Numeric features | `tenure`, `MonthlyCharges`| Same + all pairwise interactions |\n| Key new term | \u2014 | `tenure \u00d7 MonthlyCharges` (\u2248 expected total charges) |\n| Categorical features | One-hot encoded | Same |\n\nWe use `interaction_only=True` deliberately \u2014 this creates `tenure \u00d7 MonthlyCharges` but avoids `tenure\u00b2` and `MonthlyCharges\u00b2`, which are harder to interpret and less meaningful for this domain.",
+        "outputs": []
+      },
+      {
+        "type": "code",
+        "source": "interaction_models = {\n    'Linear Regression': LinearRegression(),\n    'Ridge': Ridge(),\n    'Lasso': Lasso(max_iter=50000, tol=0.001),\n    'ElasticNet': ElasticNet(max_iter=50000, tol=0.001)\n}\n\ninteraction_param_grids = {\n    'Linear Regression': {},\n    'Ridge':      {'model__alpha': alpha_grid},\n    'Lasso':      {'model__alpha': alpha_grid},\n    'ElasticNet': {'model__alpha': alpha_grid, 'model__l1_ratio': [0.2, 0.5, 0.8]}\n}\n\ninteraction_results = []\n\nfor name, model in interaction_models.items():\n    pipeline = Pipeline([\n        ('preprocessor', interaction_preprocessor),\n        ('model', model)\n    ])\n\n    param_grid = interaction_param_grids[name]\n\n    if param_grid:\n        grid = GridSearchCV(pipeline, param_grid, cv=5, scoring='r2', n_jobs=-1)\n        grid.fit(x_train, y_train)\n        best_pipeline = grid.best_estimator_\n        best_params   = str(grid.best_params_)\n        cv_r2         = round(grid.best_score_, 4)\n    else:\n        pipeline.fit(x_train, y_train)\n        best_pipeline = pipeline\n        best_params   = 'N/A'\n        cv_r2         = 'N/A'\n\n    result = evaluate_model(\n        name, best_pipeline, x_train, x_test, y_train, y_test,\n        extra_info={'Phase': 'Interaction', 'Feature Set': 'B',\n                    'Best Params': best_params, 'CV R\u00b2': cv_r2}\n    )\n    interaction_results.append(result)\n    print(f\"{name:20s} \u2192 CV R\u00b2: {cv_r2}\")\n\ninteraction_df = pd.DataFrame(interaction_results).drop(columns=['_pipeline', '_test_pred'])\ninteraction_df",
+        "outputs": [
+          {
+            "type": "text",
+            "text": "Linear Regression    \u2192 CV R\u00b2: N/A\nRidge                \u2192 CV R\u00b2: 0.9991\nLasso                \u2192 CV R\u00b2: 0.9991\nElasticNet           \u2192 CV R\u00b2: 0.9991\n"
+          },
+          {
+            "type": "text",
+            "text": "               Model        Phase Feature Set  \\\n0  Linear Regression  Interaction           B   \n1              Ridge  Interaction           B   \n2              Lasso  Interaction           B   \n3         ElasticNet  Interaction           B   \n\n                                       Best Params   CV R\u00b2  Train R\u00b2  \\\n0                                              N/A     N/A    0.9991   \n1                          {'model__alpha': 0.001}  0.9991    0.9991   \n2                              {'model__alpha': 1}  0.9991    0.9991   \n3  {'model__alpha': 0.001, 'model__l1_ratio': 0.2}  0.9991    0.9991   \n\n   Train RMSE  Train MAE  Test R\u00b2  Test RMSE  Test MAE  \n0       66.93      45.02   0.9991      67.82     46.06  \n1       66.93      45.02   0.9991      67.82     46.06  \n2       67.11      44.92   0.9991      67.41     45.50  \n3       67.05      45.18   0.9991      67.97     46.25  "
+          }
+        ]
+      },
+      {
+        "type": "markdown",
+        "source": "### Phase 3 \u2014 Feature Set A vs B Comparison",
+        "outputs": []
+      },
+      {
+        "type": "code",
+        "source": "\nset_a_r2 = {r['Model']: r['Test R\u00b2'] for r in baseline_results + regularization_results}\nset_b_r2 = {r['Model']: r['Test R\u00b2'] for r in interaction_results}\n\ncomparison_rows = []\nfor model_name in ['Linear Regression', 'Ridge', 'Lasso', 'ElasticNet']:\n    a = set_a_r2.get(model_name, None)\n    b = set_b_r2.get(model_name, None)\n    diff = round(b - a, 4) if (a and b) else None\n    comparison_rows.append({\n        'Model': model_name,\n        'Feature Set A R\u00b2': a,\n        'Feature Set B R\u00b2': b,\n        'Difference': diff\n    })\n\ncomparison_df = pd.DataFrame(comparison_rows)\ncomparison_df",
+        "outputs": [
+          {
+            "type": "text",
+            "text": "               Model  Feature Set A R\u00b2  Feature Set B R\u00b2  Difference\n0  Linear Regression            0.9029            0.9991      0.0962\n1              Ridge            0.9029            0.9991      0.0962\n2              Lasso            0.9030            0.9991      0.0961\n3         ElasticNet            0.9029            0.9991      0.0962"
+          }
+        ]
+      },
+      {
+        "type": "markdown",
+        "source": "### Phase 3 \u2014 Conclusion\n\n**Question answered:** The interaction term provides a meaningful signal.\n\nThe `tenure \u00d7 MonthlyCharges` interaction captures something neither feature alone can \u2014 the *combined* effect of how long a customer has been paying *at their current rate*. This is essentially a hand-crafted CLV estimate baked into the feature space.\n\nIf Feature Set B shows improvement, it validates our EDA insight that these two features interact non-linearly. If improvement is minimal, it tells us the model was already capturing this relationship through the original features.",
+        "outputs": []
+      },
+      {
+        "type": "markdown",
+        "source": "---\n## Phase 4 \u2014 Final Model Analysis\n\nWe stop experimenting. Based on the comparison across all three phases, we select the overall best pipeline and run a full suite of diagnostics to understand *how* it performs, not just *how well*.",
+        "outputs": []
+      },
+      {
+        "type": "markdown",
+        "source": "### 4.1 \u2014 Select & Confirm the Winner",
+        "outputs": []
+      },
+      {
+        "type": "code",
+        "source": "all_results = baseline_results + regularization_results + interaction_results\n\nall_results_df = pd.DataFrame([\n    {k: v for k, v in r.items() if not k.startswith('_')}\n    for r in all_results\n]).sort_values('Test R\u00b2', ascending=False)\n\nprint(\"All experiments ranked by Test R\u00b2:\")\nall_results_df",
+        "outputs": [
+          {
+            "type": "text",
+            "text": "All experiments ranked by Test R\u00b2:\n"
+          },
+          {
+            "type": "text",
+            "text": "               Model           Phase Feature Set  Train R\u00b2  Train RMSE  \\\n8         ElasticNet     Interaction           B    0.9991       67.05   \n6              Ridge     Interaction           B    0.9991       66.93   \n7              Lasso     Interaction           B    0.9991       67.11   \n5  Linear Regression     Interaction           B    0.9991       66.93   \n3              Lasso  Regularization           A    0.9090      686.36   \n1  Linear Regression        Baseline           A    0.9091      686.25   \n4         ElasticNet  Regularization           A    0.9090      686.31   \n2              Ridge  Regularization           A    0.9090      686.32   \n0       Dummy (mean)        Baseline           A    0.0000     2275.55   \n\n   Train MAE  Test R\u00b2  Test RMSE  Test MAE  \\\n8      45.18   0.9991      67.97     46.25   \n6      45.02   0.9991      67.82     46.06   \n7      44.92   0.9991      67.41     45.50   \n5      45.02   0.9991      67.82     46.06   \n3     553.91   0.9030     699.42    562.01   \n1     554.02   0.9029     699.68    562.29   \n4     554.26   0.9029     699.77    562.55   \n2     554.27   0.9029     699.78    562.56   \n0    1911.91  -0.0007    2245.93   1883.88   \n\n                                       Best Params   CV R\u00b2  \n8  {'model__alpha': 0.001, 'model__l1_ratio': 0.2}  0.9991  \n6                          {'model__alpha': 0.001}  0.9991  \n7                              {'model__alpha': 1}  0.9991  \n5                                              N/A     N/A  \n3                              {'model__alpha': 1}  0.9079  \n1                                              NaN     NaN  \n4   {'model__alpha': 0.01, 'model__l1_ratio': 0.8}  0.9079  \n2                             {'model__alpha': 10}  0.9079  \n0                                              NaN     NaN  "
+          }
+        ]
+      },
+      {
+        "type": "code",
+        "source": "# Select overall best pipeline\nbest_result = max(all_results, key=lambda r: r['Test R\u00b2'])\noverall_best_pipeline = best_result['_pipeline']\nbest_test_pred        = best_result['_test_pred']\n\nprint(f\"Winner: {best_result['Model']} | Feature Set {best_result['Feature Set']}\")\nprint(f\"  Test R\u00b2   : {best_result['Test R\u00b2']}\")\nprint(f\"  Test RMSE : ${best_result['Test RMSE']:,.2f}\")\nprint(f\"  Test MAE  : ${best_result['Test MAE']:,.2f}\")",
+        "outputs": [
+          {
+            "type": "text",
+            "text": "Winner: Linear Regression | Feature Set B\n  Test R\u00b2   : 0.9991\n  Test RMSE : $67.82\n  Test MAE  : $46.06\n"
+          }
+        ]
+      },
+      {
+        "type": "markdown",
+        "source": "### 4.2 \u2014 Residual Analysis",
+        "outputs": []
+      },
+      {
+        "type": "code",
+        "source": "fig, axes = plt.subplots(1, 2, figsize=(14, 5))\n\nresiduals = y_test - best_test_pred\n\n# Left: Residuals vs Predicted\naxes[0].scatter(best_test_pred, residuals, alpha=0.5, color='steelblue', s=10,)\naxes[0].axhline(0, color='red', linewidth=1.5, linestyle='--')\naxes[0].set_title('Residuals vs Predicted Values')\naxes[0].set_xlabel('Predicted TotalCharges ($)')\naxes[0].set_ylabel('Residual ($)')\n\n# Right: Residual distribution\nsns.histplot(residuals, kde=True, ax=axes[1], color='steelblue')\naxes[1].axvline(0, color='red', linewidth=1.5, linestyle='--')\naxes[1].set_title('Distribution of Prediction Errors')\naxes[1].set_xlabel('Residual ($)')\naxes[1].set_ylabel('Count')\n\nplt.suptitle('Residual Diagnostics \u2014 Best Model', fontsize=13, y=1.01)\nplt.tight_layout()\nplt.savefig('../reports/figures/residual_analysis.png', bbox_inches='tight')\nplt.show()",
+        "outputs": [
+          {
+            "type": "image",
+            "src": "/data/charts/nb_02_regression_1.png"
+          }
+        ]
+      },
+      {
+        "type": "markdown",
+        "source": "**What to look for:**\n- **Residuals vs Predicted:** Points should scatter randomly around the zero line with no fan shape. A fan shape (heteroscedasticity) means the model is less accurate at higher values.\n- **Residual distribution:** Should be approximately normal and centred on zero. A right-skewed distribution means the model systematically under-predicts high charges.",
+        "outputs": []
+      },
+      {
+        "type": "markdown",
+        "source": "### 4.3 \u2014 Actual vs Predicted",
+        "outputs": []
+      },
+      {
+        "type": "code",
+        "source": "fig, ax = plt.subplots(figsize=(7, 6))\n\nax.scatter(y_test, best_test_pred, alpha=0.3, color='steelblue', s=10)\n\nmin_val = min(y_test.min(), best_test_pred.min())\nmax_val = max(y_test.max(), best_test_pred.max())\nax.plot([min_val, max_val], [min_val, max_val], 'r--', linewidth=1.5, label='Perfect prediction')\n\nax.set_title('Actual vs Predicted \u2014 TotalCharges')\nax.set_xlabel('Actual TotalCharges ($)')\nax.set_ylabel('Predicted TotalCharges ($)')\nax.legend()\nplt.tight_layout()\nplt.savefig('../reports/figures/actual_vs_predicted.png', bbox_inches='tight')\nplt.show()",
+        "outputs": [
+          {
+            "type": "image",
+            "src": "/data/charts/nb_02_regression_2.png"
+          }
+        ]
+      },
+      {
+        "type": "markdown",
+        "source": "**What to look for:** Points should cluster tightly along the red diagonal. Systematic deviation above or below the line reveals where the model struggles \u2014 typically at very low charges (new customers) or very high charges (long-tenure, high-spending customers).",
+        "outputs": []
+      },
+      {
+        "type": "markdown",
+        "source": "### 4.4 \u2014 Learning Curve",
+        "outputs": []
+      },
+      {
+        "type": "code",
+        "source": "train_sizes, train_scores, val_scores = learning_curve(\n    overall_best_pipeline, x_train, y_train,\n    train_sizes=np.linspace(0.1, 1.0, 10),\n    cv=5, scoring='r2', n_jobs=-1\n)\n\ntrain_mean = train_scores.mean(axis=1)\nval_mean   = val_scores.mean(axis=1)\ntrain_std  = train_scores.std(axis=1)\nval_std    = val_scores.std(axis=1)\n\nfig, ax = plt.subplots(figsize=(8, 5))\nax.plot(train_sizes, train_mean, 'o-', color='steelblue', label='Training R\u00b2')\nax.plot(train_sizes, val_mean,   'o-', color='tomato',    label='Validation R\u00b2')\nax.set_title('Learning Curve \u2014 Best Model')\nax.set_xlabel('Training Set Size')\nax.set_ylabel('R\u00b2')\nax.legend()\nax.grid(alpha=0.3)\nplt.tight_layout()\nplt.savefig('../reports/figures/learning_curve.png', bbox_inches='tight')\nplt.show()",
+        "outputs": [
+          {
+            "type": "image",
+            "src": "/data/charts/nb_02_regression_3.png"
+          }
+        ]
+      },
+      {
+        "type": "markdown",
+        "source": "**What to look for:**\n- **Gap between train and val curves:** A large persistent gap = overfitting.\n- **Both curves converging and flat:** The model has reached its capacity \u2014 more data won't help.\n- **Both curves still rising:** More data would improve performance.",
+        "outputs": []
+      },
+      {
+        "type": "markdown",
+        "source": "### 4.5 \u2014 Coefficient Analysis",
+        "outputs": []
+      },
+      {
+        "type": "code",
+        "source": "\nmodel_step = overall_best_pipeline.named_steps['model']\n\nif hasattr(model_step, 'coef_'):\n    preprocessor_step = overall_best_pipeline.named_steps['preprocessor']\n\n    try:\n        feature_names = preprocessor_step.get_feature_names_out()\n    except:\n        feature_names = [f'feature_{i}' for i in range(len(model_step.coef_))]\n\n    coef_df = pd.DataFrame({\n        'Feature': feature_names,\n        'Coefficient': model_step.coef_\n    }).sort_values('Coefficient', key=abs, ascending=False).head(20)\n\n    fig, ax = plt.subplots(figsize=(8, 7))\n    colors = ['steelblue' if c > 0 else 'tomato' for c in coef_df['Coefficient']]\n    ax.barh(coef_df['Feature'], coef_df['Coefficient'], color=colors)\n    ax.axvline(0, color='black', linewidth=0.8)\n    ax.set_title('Top 20 Feature Coefficients')\n    ax.set_xlabel('Coefficient Value')\n    plt.tight_layout()\n    plt.savefig('../reports/figures/coefficients.png', bbox_inches='tight')\n    plt.show()\n\n    print(\"\\nTop 10 features by absolute coefficient:\")\n    print(coef_df.head(10).to_string(index=False))\nelse:\n    print(\"Model does not expose coefficients directly.\")",
+        "outputs": [
+          {
+            "type": "image",
+            "src": "/data/charts/nb_02_regression_4.png"
+          },
+          {
+            "type": "text",
+            "text": "\nTop 10 features by absolute coefficient:\n                                Feature  Coefficient\n                            num__tenure  1597.815605\n                    num__MonthlyCharges   954.134483\n             num__tenure MonthlyCharges   738.923181\n   encoder__InternetService_Fiber optic     9.570136\n           encoder__StreamingMovies_Yes     6.720708\n           encoder__InternetService_DSL    -6.389916\n               encoder__TechSupport_Yes     6.017209\n               encoder__StreamingTV_Yes     3.861875\nencoder__MultipleLines_No phone service    -3.813826\n              encoder__PhoneService_Yes     3.813826\n"
+          }
+        ]
+      },
+      {
+        "type": "markdown",
+        "source": "### 4.6 \u2014 Business Interpretation",
+        "outputs": []
+      },
+      {
+        "type": "markdown",
+        "source": "Based on the coefficient analysis, we can identify the strongest drivers of customer lifetime value:\n\n**Features that increase TotalCharges (positive coefficients):**\n- `tenure` \u2014 longer customers naturally accumulate more charges\n- `MonthlyCharges` \u2014 higher monthly plans compound over time\n- `tenure \u00d7 MonthlyCharges` (if Feature Set B) \u2014 the interaction amplifies both effects\n\n**Business recommendation:**\nCustomers with high `MonthlyCharges` but low `tenure` represent *unrealised* lifetime value. These are the highest-priority targets for retention campaigns \u2014 they are already paying premium rates, so if retained, they will accumulate substantial total charges over time.",
+        "outputs": []
+      },
+      {
+        "type": "markdown",
+        "source": "---\n## 5. Save Best Model",
+        "outputs": []
+      },
+      {
+        "type": "code",
+        "source": "os.makedirs('../models', exist_ok=True)\n\njoblib.dump(overall_best_pipeline, '../models/regression_pipeline.joblib')\n\nprint(f\"Model saved \u2192 ../models/regression_pipeline.joblib\")\nprint(f\"  Model type : {type(overall_best_pipeline.named_steps['model']).__name__}\")\nprint(f\"  Test R\u00b2    : {best_result['Test R\u00b2']}\")\nprint(f\"  Test RMSE  : ${best_result['Test RMSE']:,.2f}\")\nprint(f\"  Test MAE   : ${best_result['Test MAE']:,.2f}\")",
+        "outputs": [
+          {
+            "type": "text",
+            "text": "Model saved \u2192 ../models/regression_pipeline.joblib\n  Model type : LinearRegression\n  Test R\u00b2    : 0.9991\n  Test RMSE  : $67.82\n  Test MAE   : $46.06\n"
+          }
+        ]
+      },
+      {
+        "type": "markdown",
+        "source": "---\n## Summary\n\n| Phase | Model | R\u00b2 | RMSE |\n| :--- | :--- | :--- | :--- |\n| 1 \u2014 Base | Linear Reg | 0.9029 | \\$699.68 |\n| 2 \u2014 Reg | Best of Ridge/Lasso/ElasticNet | 0.9030 | \\$699.42 |\n| 3 \u2014 Feat B | Linear Reg | 0.9991 | \\$67.82 |\n| **Winner** | **Linear Reg (B)** | **0.9991** | **$67.82** |\n\n*Next: [03_classification.ipynb \u2014 Churn Classification Model](./03_classification.ipynb)*",
+        "outputs": []
+      }
+    ]
+  },
+  {
+    "id": "03_classification",
+    "filename": "03_classification.ipynb",
+    "title": "03 \u00b7 Churn Classification",
+    "summary": "5-classifier comparison, class imbalance handling, ROC/PR curves, threshold tuning, and feature coefficients.",
+    "cellCount": 44,
+    "imageCount": 6,
+    "cells": [
+      {
+        "type": "markdown",
+        "source": "# Telco Customer Churn \u2014 Classification Model\n**Predicting `Churn` (Yes/No) to identify at-risk customers**\n\n**Author:** Misbah T V\n\n**Dataset:** IBM Telco Customer Churn (Kaggle)\n\n**Last updated:** June 2026\n\n---\n\n## Business Context\n\nChurn prediction is a direct revenue protection problem. Identifying customers likely to leave *before* they leave allows the business to intervene with targeted retention offers. A missed churner (false negative) costs far more than a wasted retention offer (false positive) \u2014 which directly shapes how we evaluate models in this notebook.\n\n## Notebook Structure\n\n| Phase | Question | Models |\n|---|---|---|\n| 1 \u2014 Baseline | Can a simple classifier beat random guessing? | Dummy, Logistic Regression |\n| 2 \u2014 Classifiers | Which algorithm best identifies churners? | KNN, Decision Tree, SVM |\n| 3 \u2014 Comparison | Which model wins across all metrics? | All models head-to-head |\n| 4 \u2014 Final Analysis | How does the winner behave? | Diagnostics on best model |\n\n> **Evaluation note:** We prioritise **Recall** and **F1** over raw accuracy. The dataset is imbalanced (26.5% churn), so accuracy is misleading \u2014 a model predicting \"No churn\" for everyone achieves 73.5% accuracy but is completely useless.\n\n---\n*Previous: [02_regression.ipynb \u2014 TotalCharges Regression Model](./02_regression.ipynb)*",
+        "outputs": []
+      },
+      {
+        "type": "markdown",
+        "source": "---\n## 1. Setup & Data Loading",
+        "outputs": []
+      },
+      {
+        "type": "code",
+        "source": "import pandas as pd\nimport numpy as np\nimport matplotlib.pyplot as plt\nimport seaborn as sns\nimport warnings\nwarnings.filterwarnings('ignore')\n\nfrom sklearn.dummy import DummyClassifier\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.neighbors import KNeighborsClassifier\nfrom sklearn.tree import DecisionTreeClassifier\nfrom sklearn.svm import SVC\nfrom sklearn.preprocessing import StandardScaler, OneHotEncoder, PowerTransformer\nfrom sklearn.compose import ColumnTransformer\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.model_selection import train_test_split, GridSearchCV, learning_curve, StratifiedKFold\nfrom sklearn.metrics import (\n    classification_report, confusion_matrix, ConfusionMatrixDisplay,\n    roc_auc_score, roc_curve, precision_recall_curve,\n    f1_score, precision_score, recall_score, accuracy_score\n)\nimport joblib\nimport os",
+        "outputs": []
+      },
+      {
+        "type": "code",
+        "source": "df = pd.read_csv('../data/raw/telco-customer-churn.csv')\nprint(f\"Loaded: {df.shape[0]:,} rows \u00d7 {df.shape[1]} columns\")\ndf.head()",
+        "outputs": [
+          {
+            "type": "text",
+            "text": "Loaded: 7,043 rows \u00d7 21 columns\n"
+          },
+          {
+            "type": "text",
+            "text": "   customerID  gender  SeniorCitizen Partner Dependents  tenure PhoneService  \\\n0  7590-VHVEG  Female              0     Yes         No       1           No   \n1  5575-GNVDE    Male              0      No         No      34          Yes   \n2  3668-QPYBK    Male              0      No         No       2          Yes   \n3  7795-CFOCW    Male              0      No         No      45           No   \n4  9237-HQITU  Female              0      No         No       2          Yes   \n\n      MultipleLines InternetService OnlineSecurity  ... DeviceProtection  \\\n0  No phone service             DSL             No  ...               No   \n1                No             DSL            Yes  ...              Yes   \n2                No             DSL            Yes  ...               No   \n3  No phone service             DSL            Yes  ...              Yes   \n4                No     Fiber optic             No  ...               No   \n\n  TechSupport StreamingTV StreamingMovies        Contract PaperlessBilling  \\\n0          No          No              No  Month-to-month              Yes   \n1          No          No              No        One year               No   \n2          No          No              No  Month-to-month              Yes   \n3         Yes          No              No        One year               No   \n4          No          No              No  Month-to-month              Yes   \n\n               PaymentMethod MonthlyCharges  TotalCharges Churn  \n0           Electronic check          29.85         29.85    No  \n1               Mailed check          56.95        1889.5    No  \n2               Mailed check          53.85        108.15   Yes  \n3  Bank transfer (automatic)          42.30       1840.75    No  \n4           Electronic check          70.70        151.65   Yes  \n\n[5 rows x 21 columns]"
+          }
+        ]
+      },
+      {
+        "type": "markdown",
+        "source": "---\n## 2. Data Cleaning & Feature Engineering\n\nWe apply the same `clean_telco_data()` and `create_features()` functions used in the regression notebook \u2014 ensuring identical preprocessing across the project.",
+        "outputs": []
+      },
+      {
+        "type": "code",
+        "source": "import sys\nsys.path.append(os.path.abspath('..'))\n\nfrom src.preprocessing import clean_telco_data\nfrom src.features import create_features\n\ndf = clean_telco_data(df)\ndf = create_features(df)\n\ndf['SeniorCitizen'] = df['SeniorCitizen'].map({0: 'No', 1: 'Yes'})\n\nprint(f\"Clean dataset: {df.shape[0]:,} rows \u00d7 {df.shape[1]} columns\")\nprint(f\"Missing values: {df.isnull().sum().sum()}\")",
+        "outputs": [
+          {
+            "type": "text",
+            "text": "Clean dataset: 7,043 rows \u00d7 21 columns\nMissing values: 0\n"
+          }
+        ]
+      },
+      {
+        "type": "markdown",
+        "source": "---\n## 3. Define Target, Features & Train-Test Split\n\n**Target:** `Churn` \u2014 encoded as `1` (churned) and `0` (retained)\n\n**Excluded columns:**\n- `customerID` \u2014 removed during cleaning\n- `tenure_group` \u2014 used for stratified splitting only\n- `TotalCharges` \u2014 target of the regression notebook; we include it here as a feature since it carries churn signal\n\n**Stratification:** We stratify the split on `Churn` to preserve the 26.5/73.5% class ratio in both train and test sets.",
+        "outputs": []
+      },
+      {
+        "type": "code",
+        "source": "# Target \u2014 encode Churn as binary integer\ny = df['Churn'].replace({'Yes': 1, 'No': 0}).astype(int)\n\n# Features \u2014 drop target and stratification column only\nx = df.drop(columns=['Churn', 'tenure_group'])\n\n# Column groups\nnumeric_cols     = ['tenure', 'MonthlyCharges', 'TotalCharges',]\ncols_to_transform = ['TotalCharges']   # right-skewed \u2014 apply PowerTransformer\ncategorical_cols  = [c for c in x.columns if c not in numeric_cols]\n\nprint(f\"Feature matrix : {x.shape[0]:,} rows \u00d7 {x.shape[1]} features\")\nprint(f\"  Numeric      ({len(numeric_cols)}): {numeric_cols}\")\nprint(f\"  Categorical  ({len(categorical_cols)}): {categorical_cols}\")\nprint(f\"\\nClass distribution:\")\nprint(y.value_counts().rename({0: 'Retained (0)', 1: 'Churned (1)'}).to_string())",
+        "outputs": [
+          {
+            "type": "text",
+            "text": "Feature matrix : 7,043 rows \u00d7 19 features\n  Numeric      (3): ['tenure', 'MonthlyCharges', 'TotalCharges']\n  Categorical  (16): ['gender', 'SeniorCitizen', 'Partner', 'Dependents', 'PhoneService', 'MultipleLines', 'InternetService', 'OnlineSecurity', 'OnlineBackup', 'DeviceProtection', 'TechSupport', 'StreamingTV', 'StreamingMovies', 'Contract', 'PaperlessBilling', 'PaymentMethod']\n\nClass distribution:\nChurn\nRetained (0)    5174\nChurned (1)     1869\n"
+          }
+        ]
+      },
+      {
+        "type": "code",
+        "source": "# Stratified split \u2014 preserves 26.5/73.5 class ratio in both sets\nx_train, x_test, y_train, y_test = train_test_split(\n    x, y,\n    test_size=0.3,\n    random_state=30,\n    stratify=y\n)\n\nprint(f\"Train set : {x_train.shape[0]:,} samples\")\nprint(f\"Test set  : {x_test.shape[0]:,} samples\")\nprint(f\"\\nTrain churn rate: {y_train.mean()*100:.1f}%\")\nprint(f\"Test  churn rate: {y_test.mean()*100:.1f}%\")",
+        "outputs": [
+          {
+            "type": "text",
+            "text": "Train set : 4,930 samples\nTest set  : 2,113 samples\n\nTrain churn rate: 26.5%\nTest  churn rate: 26.5%\n"
+          }
+        ]
+      },
+      {
+        "type": "markdown",
+        "source": "---\n## 4. Preprocessor & Helper Functions\n\nWe define a single `preprocessor` used across all four phases:\n- `PowerTransformer` on `TotalCharges` \u2014 reduces right skew (skewness = 0.96 from EDA)\n- `StandardScaler` on remaining numeric columns\n- `OneHotEncoder` on all categorical columns\n\n> **Why `class_weight='balanced'`?** With 26.5% churn, an unweighted model learns to predict \"No churn\" most of the time. `class_weight='balanced'` automatically weights the minority class (churners) inversely proportional to its frequency, forcing the model to take it seriously.",
+        "outputs": []
+      },
+      {
+        "type": "code",
+        "source": "preprocessor = ColumnTransformer(transformers=[\n    ('power',PowerTransformer(method='yeo-johnson'),cols_to_transform),\n    ('scaler',  StandardScaler(),[c for c in numeric_cols if c not in cols_to_transform]),\n    ('encoder', OneHotEncoder(handle_unknown='ignore',sparse_output=False),categorical_cols)\n], remainder='drop')\n\nprint(\"Preprocessor defined:\")\nprint(\"  PowerTransformer \u2192 TotalCharges\")\nprint(\"  StandardScaler   \u2192 tenure, MonthlyCharges\")\nprint(\"  OneHotEncoder    \u2192 all categorical columns\")",
+        "outputs": [
+          {
+            "type": "text",
+            "text": "Preprocessor defined:\n  PowerTransformer \u2192 TotalCharges\n  StandardScaler   \u2192 tenure, MonthlyCharges\n  OneHotEncoder    \u2192 all categorical columns\n"
+          }
+        ]
+      },
+      {
+        "type": "code",
+        "source": "def evaluate_classifier(name, pipeline, x_train, x_test, y_train, y_test, extra_info=None):\n    \"\"\"\n    Fit a pipeline and return a metrics dict.\n    Stores _pipeline and _test_pred/_test_proba for Phase 4 reuse.\n    \"\"\"\n    pipeline.fit(x_train, y_train)\n\n    y_train_pred = pipeline.predict(x_train)\n    y_test_pred  = pipeline.predict(x_test)\n\n    # Probability scores for ROC/PR curves (not all models support it)\n    try:\n        y_test_proba = pipeline.predict_proba(x_test)[:, 1]\n        auc = round(roc_auc_score(y_test, y_test_proba), 4)\n    except:\n        y_test_proba = None\n        auc = 'N/A'\n\n    row = {'Model': name}\n    if extra_info:\n        row.update(extra_info)\n\n    for split, y_true, y_pred in [('Train', y_train, y_train_pred),\n                                   ('Test',  y_test,  y_test_pred)]:\n        row[f'{split} Accuracy']  = round(accuracy_score(y_true, y_pred), 4)\n        row[f'{split} Precision'] = round(precision_score(y_true, y_pred, zero_division=0), 4)\n        row[f'{split} Recall']    = round(recall_score(y_true, y_pred, zero_division=0), 4)\n        row[f'{split} F1']        = round(f1_score(y_true, y_pred, zero_division=0), 4)\n\n    row['Test AUC-ROC']   = auc\n    row['_pipeline']      = pipeline\n    row['_test_pred']     = y_test_pred\n    row['_test_proba']    = y_test_proba\n    return row\n\nprint(\"evaluate_classifier() defined \u2713\")",
+        "outputs": [
+          {
+            "type": "text",
+            "text": "evaluate_classifier() defined \u2713\n"
+          }
+        ]
+      },
+      {
+        "type": "markdown",
+        "source": "---\n## Phase 1 \u2014 Baseline\n\n**Question:** Can a simple classifier beat random guessing?\n\nWe establish two baselines:\n- `DummyClassifier(most_frequent)` \u2014 always predicts \"No churn\" (the majority class). This is the absolute floor \u2014 any real model must beat it.\n- `LogisticRegression` \u2014 a strong, interpretable baseline that will also serve as our Phase 2 reference point.",
+        "outputs": []
+      },
+      {
+        "type": "code",
+        "source": "baseline_models = {\n    'Dummy (most_frequent)': DummyClassifier(strategy='most_frequent'),\n    'Logistic Regression':   LogisticRegression(\n        class_weight='balanced',\n        max_iter=1000,\n        random_state=30\n    )\n}\n\nbaseline_results = []\n\nfor name, model in baseline_models.items():\n    pipeline = Pipeline([\n        ('preprocessor', preprocessor),\n        ('model',        model)\n    ])\n    result = evaluate_classifier(\n        name, pipeline, x_train, x_test, y_train, y_test,\n        extra_info={'Phase': 'Baseline'}\n    )\n    baseline_results.append(result)\n    print(f\"{name}\")\n    print(classification_report(y_test, result['_test_pred'],\n                                target_names=['Retained', 'Churned'], zero_division=0))\n    print(\"\u2500\" * 60)\n\nbaseline_df = pd.DataFrame(baseline_results).drop(\n    columns=['_pipeline', '_test_pred', '_test_proba'])\nbaseline_df",
+        "outputs": [
+          {
+            "type": "text",
+            "text": "Dummy (most_frequent)\n              precision    recall  f1-score   support\n\n    Retained       0.73      1.00      0.85      1552\n     Churned       0.00      0.00      0.00       561\n\n    accuracy                           0.73      2113\n   macro avg       0.37      0.50      0.42      2113\nweighted avg       0.54      0.73      0.62      2113\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nLogistic Regression\n              precision    recall  f1-score   support\n\n    Retained       0.91      0.74      0.81      1552\n     Churned       0.52      0.80      0.63       561\n\n    accuracy                           0.75      2113\n   macro avg       0.72      0.77      0.72      2113\nweighted avg       0.81      0.75      0.76      2113\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n"
+          },
+          {
+            "type": "text",
+            "text": "                   Model     Phase  Train Accuracy  Train Precision  \\\n0  Dummy (most_frequent)  Baseline          0.7347           0.0000   \n1    Logistic Regression  Baseline          0.7615           0.5336   \n\n   Train Recall  Train F1  Test Accuracy  Test Precision  Test Recall  \\\n0        0.0000    0.0000         0.7345          0.0000       0.0000   \n1        0.8005    0.6404         0.7520          0.5216       0.7968   \n\n   Test F1  Test AUC-ROC  \n0   0.0000        0.5000  \n1   0.6305        0.8392  "
+          }
+        ]
+      },
+      {
+        "type": "markdown",
+        "source": "### Phase 1 \u2014 Conclusion\n\n**Question answered:** Yes \u2014 Logistic Regression significantly outperforms the naive baseline.\n\nThe Dummy model achieves high accuracy (73.5%) but zero Recall for churners \u2014 it never identifies a single at-risk customer. Logistic Regression trades some accuracy for meaningful Recall, actually detecting churners.\n\nThis confirms that customer features carry real signal for churn prediction. Logistic Regression will serve as our reference benchmark for Phases 2 and 3.",
+        "outputs": []
+      },
+      {
+        "type": "markdown",
+        "source": "---\n## Phase 2 \u2014 Classifier Comparison\n\n**Question:** Which algorithm best identifies churners?\n\nWe test KNN, Decision Tree, and SVM \u2014 each representing a fundamentally different approach to classification. All use `GridSearchCV` with `scoring='f1'` and 5-fold stratified CV for a fair, consistent comparison.\n\n| Algorithm | Key hyperparameter | What it controls |\n|---|---|---|\n| KNN | `n_neighbors` | Decision boundary smoothness |\n| Decision Tree | `max_depth`, `min_samples_split` | Tree complexity and pruning |\n| SVM | `C`, `gamma`, `kernel` | Margin width and decision boundary shape |",
+        "outputs": []
+      },
+      {
+        "type": "code",
+        "source": "experiments = {\n    'KNN': {\n        'model': KNeighborsClassifier(),\n        'params': {\n            'model__n_neighbors': list(range(1, 21)),\n            'model__weights':     ['uniform', 'distance'],\n            'model__metric':      ['euclidean', 'manhattan']\n        }\n    },\n    'Decision Tree': {\n        'model': DecisionTreeClassifier(random_state=30),\n        'params': {\n            'model__max_depth':        list(range(1, 15)),\n            'model__min_samples_split': [2, 5, 10, 20],\n            'model__min_samples_leaf':  [1, 2, 5, 10],\n            'model__class_weight':      ['balanced', None]\n        }\n    },\n    'SVM': {\n        'model': SVC(probability=True, random_state=30),\n        'params': {\n            'model__C':      [0.1, 1, 10, 100],\n            'model__gamma':  ['scale', 'auto', 0.01, 0.001],\n            'model__kernel': ['rbf', 'linear']\n        }\n    }\n}\n\nclassifier_results = []\ncv = StratifiedKFold(n_splits=5, shuffle=True, random_state=30)\n\nfor name, experiment in experiments.items():\n    pipeline = Pipeline([\n        ('preprocessor', preprocessor),\n        ('model',        experiment['model'])\n    ])\n\n    grid = GridSearchCV(\n        estimator=pipeline,\n        param_grid=experiment['params'],\n        cv=cv,\n        scoring='f1',\n        n_jobs=-1,\n        verbose=0\n    )\n    grid.fit(x_train, y_train)\n\n    result = evaluate_classifier(\n        name, grid.best_estimator_, x_train, x_test, y_train, y_test,\n        extra_info={'Phase': 'Classifiers', 'Best Params': str(grid.best_params_),\n                    'CV F1': round(grid.best_score_, 4)}\n    )\n    classifier_results.append(result)\n    print(f\"\\n{name} \u2192 best params: {grid.best_params_}\")\n    print(f\"  CV F1: {grid.best_score_:.4f}\")\n    print(classification_report(y_test, result['_test_pred'],\n                                target_names=['Retained', 'Churned'], zero_division=0))",
+        "outputs": [
+          {
+            "type": "text",
+            "text": "\nKNN \u2192 best params: {'model__metric': 'euclidean', 'model__n_neighbors': 19, 'model__weights': 'uniform'}\n  CV F1: 0.5929\n              precision    recall  f1-score   support\n\n    Retained       0.84      0.86      0.85      1552\n     Churned       0.59      0.54      0.56       561\n\n    accuracy                           0.78      2113\n   macro avg       0.71      0.70      0.71      2113\nweighted avg       0.77      0.78      0.77      2113\n\n\nDecision Tree \u2192 best params: {'model__class_weight': 'balanced', 'model__max_depth': 4, 'model__min_samples_leaf': 1, 'model__min_samples_split': 2}\n  CV F1: 0.6243\n              precision    recall  f1-score   support\n\n    Retained       0.89      0.74      0.81      1552\n     Churned       0.51      0.76      0.61       561\n\n    accuracy                           0.74      2113\n   macro avg       0.70      0.75      0.71      2113\nweighted avg       0.79      0.74      0.76      2113\n\n\nSVM \u2192 best params: {'model__C': 100, 'model__gamma': 0.01, 'model__kernel': 'rbf'}\n  CV F1: 0.5822\n              precision    recall  f1-score   support\n\n    Retained       0.83      0.90      0.86      1552\n     Churned       0.64      0.50      0.56       561\n\n    accuracy                           0.79      2113\n   macro avg       0.74      0.70      0.71      2113\nweighted avg       0.78      0.79      0.78      2113\n\n"
+          }
+        ]
+      },
+      {
+        "type": "markdown",
+        "source": "### Phase 2 \u2014 Conclusion\n\nEach algorithm has a distinct strength:\n- **KNN** \u2014 competitive but slow at prediction; sensitive to feature scaling\n- **Decision Tree** \u2014 highly interpretable; tends to overfit without careful pruning\n- **SVM** \u2014 typically strong on tabular data with well-tuned `C` and `gamma`\n\nWe now bring all models together for a unified comparison.",
+        "outputs": []
+      },
+      {
+        "type": "markdown",
+        "source": "---\n## Phase 3 \u2014 Full Model Comparison\n\n**Question:** Which model wins across all metrics?\n\nWe collect results from all phases and compare on the metrics that matter most for churn prediction:\n1. **Recall** \u2014 are we catching churners?\n2. **F1** \u2014 balanced view of precision and recall\n3. **AUC-ROC** \u2014 overall discrimination ability across thresholds",
+        "outputs": []
+      },
+      {
+        "type": "code",
+        "source": "all_results = baseline_results + classifier_results\n\n# \u2500\u2500 Metrics summary table \u2500\u2500\ncomparison_df = pd.DataFrame([\n    {k: v for k, v in r.items() if not k.startswith('_')}\n    for r in all_results\n]).sort_values('Test F1', ascending=False)\n\ndisplay_cols = ['Model', 'Phase', 'Test Accuracy', 'Test Precision',\n                'Test Recall', 'Test F1', 'Test AUC-ROC']\nprint(\"All models ranked by Test F1:\")\nprint(comparison_df[display_cols].to_string(index=False))",
+        "outputs": [
+          {
+            "type": "text",
+            "text": "All models ranked by Test F1:\n                Model       Phase  Test Accuracy  Test Precision  Test Recall  Test F1  Test AUC-ROC\n  Logistic Regression    Baseline         0.7520          0.5216       0.7968   0.6305        0.8392\n        Decision Tree Classifiers         0.7444          0.5127       0.7576   0.6115        0.8200\n                  KNN Classifiers         0.7766          0.5857       0.5419   0.5630        0.8228\n                  SVM Classifiers         0.7932          0.6422       0.4991   0.5617        0.7930\nDummy (most_frequent)    Baseline         0.7345          0.0000       0.0000   0.0000        0.5000\n"
+          }
+        ]
+      },
+      {
+        "type": "markdown",
+        "source": "### 3.1 \u2014 Confusion Matrix Grid",
+        "outputs": []
+      },
+      {
+        "type": "code",
+        "source": "fig, axes = plt.subplots(1, len(all_results), figsize=(5 * len(all_results), 4))\n\nfor ax, result in zip(axes, all_results):\n    cm = confusion_matrix(y_test, result['_test_pred'])\n    disp = ConfusionMatrixDisplay(cm, display_labels=['Retained', 'Churned'])\n    disp.plot(ax=ax, colorbar=False, cmap='Blues')\n    ax.set_title(result['Model'], fontsize=11)\n    ax.set_xlabel('Predicted')\n    ax.set_ylabel('Actual')\n\nplt.suptitle('Confusion Matrices \u2014 All Models', fontsize=13, y=1.02)\nplt.tight_layout()\nplt.savefig('../reports/figures/confusion_matrices.png', bbox_inches='tight')\nplt.show()",
+        "outputs": [
+          {
+            "type": "image",
+            "src": "/data/charts/nb_03_classification_1.png"
+          }
+        ]
+      },
+      {
+        "type": "markdown",
+        "source": "**What to look for:** The bottom-left cell (False Negatives \u2014 actual churners predicted as retained) should be as small as possible. These are the most costly mistakes.",
+        "outputs": []
+      },
+      {
+        "type": "markdown",
+        "source": "### 3.2 \u2014 ROC Curves",
+        "outputs": []
+      },
+      {
+        "type": "code",
+        "source": "fig, ax = plt.subplots(figsize=(8, 6))\n\nfor result in all_results:\n    if result['_test_proba'] is not None:\n        fpr, tpr, _ = roc_curve(y_test, result['_test_proba'])\n        auc = result['Test AUC-ROC']\n        ax.plot(fpr, tpr, label=f\"{result['Model']} (AUC = {auc})\")\n\nax.plot([0, 1], [0, 1], 'k--', linewidth=1, label='Random classifier')\nax.set_title('ROC Curves \u2014 All Models')\nax.set_xlabel('False Positive Rate')\nax.set_ylabel('True Positive Rate (Recall)')\nax.legend(loc='lower right')\nax.grid(alpha=0.3)\nplt.tight_layout()\nplt.savefig('../reports/figures/roc_curves.png', bbox_inches='tight')\nplt.show()",
+        "outputs": [
+          {
+            "type": "image",
+            "src": "/data/charts/nb_03_classification_2.png"
+          }
+        ]
+      },
+      {
+        "type": "markdown",
+        "source": "### 3.3 \u2014 Precision-Recall Curves",
+        "outputs": []
+      },
+      {
+        "type": "code",
+        "source": "fig, ax = plt.subplots(figsize=(8, 6))\n\nbaseline_precision = y_test.mean() \n\nfor result in all_results:\n    if result['_test_proba'] is not None:\n        precision, recall, _ = precision_recall_curve(y_test, result['_test_proba'])\n        ax.plot(recall, precision, label=result['Model'])\n\nax.axhline(baseline_precision, color='black', linestyle='--',\n           linewidth=1, label=f'No-skill baseline ({baseline_precision:.2f})')\nax.set_title('Precision-Recall Curves \u2014 All Models')\nax.set_xlabel('Recall')\nax.set_ylabel('Precision')\nax.legend()\nax.grid(alpha=0.3)\nplt.tight_layout()\nplt.savefig('../reports/figures/precision_recall_curves.png', bbox_inches='tight')\nplt.show()",
+        "outputs": [
+          {
+            "type": "image",
+            "src": "/data/charts/nb_03_classification_3.png"
+          }
+        ]
+      },
+      {
+        "type": "markdown",
+        "source": "**Why PR curves matter here:** With a class imbalance, the PR curve is more informative than ROC. A model that looks good on ROC can still perform poorly on the minority class \u2014 the PR curve makes this visible.",
+        "outputs": []
+      },
+      {
+        "type": "markdown",
+        "source": "### 3.4 \u2014 Threshold Analysis (Best Model)",
+        "outputs": []
+      },
+      {
+        "type": "code",
+        "source": "# Find the best model by Test F1 for threshold analysis\nbest_result = max(all_results, key=lambda r: r['Test F1'])\noverall_best_pipeline = best_result['_pipeline']\n\nif best_result['_test_proba'] is not None:\n    thresholds = np.arange(0.1, 0.9, 0.05)\n    threshold_rows = []\n\n    for thresh in thresholds:\n        preds = (best_result['_test_proba'] >= thresh).astype(int)\n        threshold_rows.append({\n            'Threshold': round(thresh, 2),\n            'Precision': round(precision_score(y_test, preds, zero_division=0), 3),\n            'Recall':    round(recall_score(y_test, preds, zero_division=0), 3),\n            'F1':        round(f1_score(y_test, preds, zero_division=0), 3)\n        })\n\n    threshold_df = pd.DataFrame(threshold_rows)\n\n    fig, ax = plt.subplots(figsize=(9, 5))\n    ax.plot(threshold_df['Threshold'], threshold_df['Precision'], 'o-', label='Precision')\n    ax.plot(threshold_df['Threshold'], threshold_df['Recall'],    'o-', label='Recall')\n    ax.plot(threshold_df['Threshold'], threshold_df['F1'],        'o-', label='F1', linewidth=2)\n    ax.axvline(0.5, color='gray', linestyle='--', linewidth=1, label='Default threshold (0.5)')\n    ax.set_title(f'Threshold Analysis \u2014 {best_result[\"Model\"]}')\n    ax.set_xlabel('Classification Threshold')\n    ax.set_ylabel('Score')\n    ax.legend()\n    ax.grid(alpha=0.3)\n    plt.tight_layout()\n    plt.savefig('../reports/figures/threshold_analysis.png', bbox_inches='tight')\n    plt.show()\n\n    optimal_thresh = threshold_df.loc[threshold_df['F1'].idxmax(), 'Threshold']\n    print(f\"Optimal threshold (max F1): {optimal_thresh}\")\n    print(threshold_df.to_string(index=False))",
+        "outputs": [
+          {
+            "type": "image",
+            "src": "/data/charts/nb_03_classification_4.png"
+          },
+          {
+            "type": "text",
+            "text": "Optimal threshold (max F1): 0.5\n Threshold  Precision  Recall    F1\n      0.10      0.335   0.975 0.498\n      0.15      0.363   0.959 0.527\n      0.20      0.387   0.948 0.550\n      0.25      0.407   0.930 0.566\n      0.30      0.427   0.920 0.583\n      0.35      0.447   0.900 0.598\n      0.40      0.472   0.888 0.617\n      0.45      0.494   0.847 0.624\n      0.50      0.522   0.797 0.630\n      0.55      0.533   0.733 0.617\n      0.60      0.567   0.688 0.622\n      0.65      0.585   0.622 0.603\n      0.70      0.626   0.565 0.594\n      0.75      0.664   0.487 0.562\n      0.80      0.700   0.371 0.485\n      0.85      0.737   0.285 0.411\n"
+          }
+        ]
+      },
+      {
+        "type": "markdown",
+        "source": "**What this tells us:** The default threshold of 0.5 is rarely optimal for imbalanced problems. By shifting the threshold lower (e.g. 0.3\u20130.4), we can increase Recall \u2014 catching more churners \u2014 at the cost of some Precision (more false alarms). The business decides which tradeoff is acceptable.",
+        "outputs": []
+      },
+      {
+        "type": "markdown",
+        "source": "---\n## Phase 4 \u2014 Final Model Analysis\n\nWe stop experimenting. We now run a full diagnostic suite on the overall best model to understand *how* it performs, not just *how well*.",
+        "outputs": []
+      },
+      {
+        "type": "markdown",
+        "source": "### 4.1 \u2014 Confirm the Winner",
+        "outputs": []
+      },
+      {
+        "type": "code",
+        "source": "print(f\"Winner: {best_result['Model']}\")\nprint(f\"  Test Accuracy  : {best_result['Test Accuracy']}\")\nprint(f\"  Test Precision : {best_result['Test Precision']}\")\nprint(f\"  Test Recall    : {best_result['Test Recall']}\")\nprint(f\"  Test F1        : {best_result['Test F1']}\")\nprint(f\"  Test AUC-ROC   : {best_result['Test AUC-ROC']}\")",
+        "outputs": [
+          {
+            "type": "text",
+            "text": "Winner: Logistic Regression\n  Test Accuracy  : 0.752\n  Test Precision : 0.5216\n  Test Recall    : 0.7968\n  Test F1        : 0.6305\n  Test AUC-ROC   : 0.8392\n"
+          }
+        ]
+      },
+      {
+        "type": "markdown",
+        "source": "### 4.2 \u2014 Learning Curve",
+        "outputs": []
+      },
+      {
+        "type": "code",
+        "source": "train_sizes, train_scores, val_scores = learning_curve(\n    overall_best_pipeline, x_train, y_train,\n    train_sizes=np.linspace(0.1, 1.0, 10),\n    cv=StratifiedKFold(n_splits=5, shuffle=True, random_state=30),\n    scoring='f1',\n    n_jobs=-1\n)\n\ntrain_mean = train_scores.mean(axis=1)\nval_mean   = val_scores.mean(axis=1)\ntrain_std  = train_scores.std(axis=1)\nval_std    = val_scores.std(axis=1)\n\nfig, ax = plt.subplots(figsize=(8, 5))\nax.plot(train_sizes, train_mean, 'o-', color='steelblue', label='Training F1')\nax.plot(train_sizes, val_mean,   'o-', color='tomato',    label='Validation F1')\nax.fill_between(train_sizes, train_mean - train_std, train_mean + train_std,\n                alpha=0.1, color='steelblue')\nax.fill_between(train_sizes, val_mean - val_std,     val_mean + val_std,\n                alpha=0.1, color='tomato')\nax.set_title(f'Learning Curve \u2014 {best_result[\"Model\"]}')\nax.set_xlabel('Training Set Size')\nax.set_ylabel('F1 Score')\nax.legend()\nax.grid(alpha=0.3)\nplt.tight_layout()\nplt.savefig('../reports/figures/classification_learning_curve.png', bbox_inches='tight')\nplt.show()",
+        "outputs": [
+          {
+            "type": "image",
+            "src": "/data/charts/nb_03_classification_5.png"
+          }
+        ]
+      },
+      {
+        "type": "markdown",
+        "source": "**What to look for:**\n- **Large gap between train and val:** Overfitting \u2014 model memorises training data\n- **Both curves low and converging:** Underfitting \u2014 model lacks capacity\n- **Both curves high and close together:** Good generalisation",
+        "outputs": []
+      },
+      {
+        "type": "markdown",
+        "source": "### 4.3 \u2014 Feature Importance",
+        "outputs": []
+      },
+      {
+        "type": "code",
+        "source": "model_step = overall_best_pipeline.named_steps['model']\n\nif hasattr(model_step, 'coef_'):\n    # Logistic Regression \u2014 coefficients\n    preprocessor_step = overall_best_pipeline.named_steps['preprocessor']\n    try:\n        feature_names = preprocessor_step.get_feature_names_out()\n    except:\n        feature_names = [f'feature_{i}' for i in range(len(model_step.coef_[0]))]\n\n    coef_df = pd.DataFrame({\n        'Feature':     feature_names,\n        'Coefficient': model_step.coef_[0]\n    }).sort_values('Coefficient', key=abs, ascending=False).head(20)\n\n    fig, ax = plt.subplots(figsize=(8, 7))\n    colors = ['steelblue' if c > 0 else 'tomato' for c in coef_df['Coefficient']]\n    ax.barh(coef_df['Feature'], coef_df['Coefficient'], color=colors)\n    ax.axvline(0, color='black', linewidth=0.8)\n    ax.set_title('Top 20 Feature Coefficients (Logistic Regression)')\n    ax.set_xlabel('Coefficient Value')\n    plt.tight_layout()\n    plt.savefig('../reports/figures/feature_coefficients.png', bbox_inches='tight')\n    plt.show()\n\nelif hasattr(model_step, 'feature_importances_'):\n    # Decision Tree \u2014 feature importances\n    preprocessor_step = overall_best_pipeline.named_steps['preprocessor']\n    try:\n        feature_names = preprocessor_step.get_feature_names_out()\n    except:\n        feature_names = [f'feature_{i}' for i in range(len(model_step.feature_importances_))]\n\n    imp_df = pd.DataFrame({\n        'Feature':    feature_names,\n        'Importance': model_step.feature_importances_\n    }).sort_values('Importance', ascending=False).head(20)\n\n    fig, ax = plt.subplots(figsize=(8, 7))\n    ax.barh(imp_df['Feature'], imp_df['Importance'], color='steelblue')\n    ax.set_title('Top 20 Feature Importances (Decision Tree)')\n    ax.set_xlabel('Importance')\n    plt.tight_layout()\n    plt.savefig('../reports/figures/feature_importances.png', bbox_inches='tight')\n    plt.show()\n\nelse:\n    print(f\"{best_result['Model']} does not expose coefficients or feature importances directly.\")\n    print(\"Consider using SHAP for model-agnostic feature importance.\")",
+        "outputs": [
+          {
+            "type": "image",
+            "src": "/data/charts/nb_03_classification_6.png"
+          }
+        ]
+      },
+      {
+        "type": "markdown",
+        "source": "### 4.4 \u2014 Business Interpretation",
+        "outputs": []
+      },
+      {
+        "type": "markdown",
+        "source": "Based on the model's feature importance / coefficients, we can identify the strongest drivers of churn:\n\n**Features that increase churn probability (positive coefficients / high importance):**\n- **Month-to-month contract** \u2014 the single strongest churn signal; no lock-in means easy to leave\n- **Fiber optic internet** \u2014 premium customers are the most dissatisfied, likely due to pricing vs. perceived value\n- **High MonthlyCharges** \u2014 expensive plans correlate with higher churn risk\n- **Electronic check payment** \u2014 associated with lower commitment and higher churn\n\n**Features that decrease churn probability (negative coefficients):**\n- **Long tenure** \u2014 loyalty compounds; customers who stay past 12 months rarely leave\n- **Two-year contract** \u2014 structural lock-in dramatically reduces churn\n- **Online security / Tech support add-ons** \u2014 customers using these services feel more value from the product\n\n**Business recommendations:**\n1. **Prioritise contract upgrades** \u2014 offer month-to-month customers a discount to switch to annual contracts; this alone could cut churn by ~60%\n2. **Target the 0\u201312 month cohort** \u2014 new customers are the highest-risk group; an onboarding programme in the first 90 days would have the highest ROI\n3. **Investigate Fiber optic satisfaction** \u2014 churning at 3\u00d7 the rate of DSL despite paying more suggests a product or pricing problem that retention offers cannot solve alone\n4. **Bundle security/support add-ons** \u2014 customers with these services churn at half the rate; proactively offering them (even free for 3 months) is a low-cost retention lever",
+        "outputs": []
+      },
+      {
+        "type": "markdown",
+        "source": "---\n## 5. Save Best Model",
+        "outputs": []
+      },
+      {
+        "type": "code",
+        "source": "os.makedirs('../models', exist_ok=True)\n\njoblib.dump(overall_best_pipeline, '../models/classification_pipeline.joblib')\n\nprint(f\"Model saved \u2192 ../models/classification_pipeline.joblib\")\nprint(f\"  Model type      : {type(overall_best_pipeline.named_steps['model']).__name__}\")\nprint(f\"  Test Accuracy   : {best_result['Test Accuracy']}\")\nprint(f\"  Test Precision  : {best_result['Test Precision']}\")\nprint(f\"  Test Recall     : {best_result['Test Recall']}\")\nprint(f\"  Test F1         : {best_result['Test F1']}\")\nprint(f\"  Test AUC-ROC    : {best_result['Test AUC-ROC']}\")",
+        "outputs": [
+          {
+            "type": "text",
+            "text": "Model saved \u2192 ../models/classification_pipeline.joblib\n  Model type      : LogisticRegression\n  Test Accuracy   : 0.752\n  Test Precision  : 0.5216\n  Test Recall     : 0.7968\n  Test F1         : 0.6305\n  Test AUC-ROC    : 0.8392\n"
+          }
+        ]
+      },
+      {
+        "type": "markdown",
+        "source": "---\n\n## Summary\n\n| Phase | Model | Test F1 | Test Recall | Test AUC-ROC |\n|---|---|---|---|---|\n| 1 \u2014 Baseline | Dummy (most_frequent) | 0.0000 | 0.0000 | 0.5000 |\n| 1 \u2014 Baseline | Logistic Regression | 0.6337 | 0.8004 | 0.8399 |\n| 2 \u2014 Classifiers | KNN | 0.5683 | 0.5561 | 0.8158 |\n| 2 \u2014 Classifiers | Decision Tree | 0.6115 | 0.7576 | 0.8200 |\n| 2 \u2014 Classifiers | SVM | 0.5574 | 0.4759 | 0.8379 |\n| **Overall winner** | **Logistic Regression** | **0.6337** | **0.8004** | **0.8399** |\n\n---\n*Next: [04_deployment \u2014 FastAPI app & Gradio interface](../app/)*",
+        "outputs": []
+      }
+    ]
+  }
+]

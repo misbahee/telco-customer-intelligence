@@ -1,0 +1,515 @@
+{
+  "categoricalFeatures": [
+    "gender",
+    "SeniorCitizen",
+    "Partner",
+    "Dependents",
+    "PhoneService",
+    "MultipleLines",
+    "InternetService",
+    "OnlineSecurity",
+    "OnlineBackup",
+    "DeviceProtection",
+    "TechSupport",
+    "StreamingTV",
+    "StreamingMovies",
+    "Contract",
+    "PaperlessBilling",
+    "PaymentMethod"
+  ],
+  "oheCategories": [
+    [
+      "Female",
+      "Male"
+    ],
+    [
+      "No",
+      "Yes"
+    ],
+    [
+      "No",
+      "Yes"
+    ],
+    [
+      "No",
+      "Yes"
+    ],
+    [
+      "No",
+      "Yes"
+    ],
+    [
+      "No",
+      "No phone service",
+      "Yes"
+    ],
+    [
+      "DSL",
+      "Fiber optic",
+      "No"
+    ],
+    [
+      "No",
+      "No internet service",
+      "Yes"
+    ],
+    [
+      "No",
+      "No internet service",
+      "Yes"
+    ],
+    [
+      "No",
+      "No internet service",
+      "Yes"
+    ],
+    [
+      "No",
+      "No internet service",
+      "Yes"
+    ],
+    [
+      "No",
+      "No internet service",
+      "Yes"
+    ],
+    [
+      "No",
+      "No internet service",
+      "Yes"
+    ],
+    [
+      "Month-to-month",
+      "One year",
+      "Two year"
+    ],
+    [
+      "No",
+      "Yes"
+    ],
+    [
+      "Bank transfer (automatic)",
+      "Credit card (automatic)",
+      "Electronic check",
+      "Mailed check"
+    ]
+  ],
+  "regression": {
+    "numericFeatures": [
+      "tenure",
+      "MonthlyCharges"
+    ],
+    "scalerMean": [
+      32.34117647058824,
+      65.15039553752534
+    ],
+    "scalerScale": [
+      24.557925649496145,
+      30.039408874732327
+    ],
+    "polyPowers": [
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "oheCategories": [
+      [
+        "Female",
+        "Male"
+      ],
+      [
+        "No",
+        "Yes"
+      ],
+      [
+        "No",
+        "Yes"
+      ],
+      [
+        "No",
+        "Yes"
+      ],
+      [
+        "No",
+        "Yes"
+      ],
+      [
+        "No",
+        "No phone service",
+        "Yes"
+      ],
+      [
+        "DSL",
+        "Fiber optic",
+        "No"
+      ],
+      [
+        "No",
+        "No internet service",
+        "Yes"
+      ],
+      [
+        "No",
+        "No internet service",
+        "Yes"
+      ],
+      [
+        "No",
+        "No internet service",
+        "Yes"
+      ],
+      [
+        "No",
+        "No internet service",
+        "Yes"
+      ],
+      [
+        "No",
+        "No internet service",
+        "Yes"
+      ],
+      [
+        "No",
+        "No internet service",
+        "Yes"
+      ],
+      [
+        "Month-to-month",
+        "One year",
+        "Two year"
+      ],
+      [
+        "No",
+        "Yes"
+      ],
+      [
+        "Bank transfer (automatic)",
+        "Credit card (automatic)",
+        "Electronic check",
+        "Mailed check"
+      ]
+    ],
+    "coef": [
+      1597.8156052903937,
+      954.1344834581241,
+      738.9231811953781,
+      -0.2066844694792708,
+      0.2066844694781598,
+      1.4468008788445244,
+      -1.4468008788454019,
+      -1.694855613583659,
+      1.694855613583801,
+      1.9966972354367782,
+      -1.9966972354376877,
+      -3.813826022217915,
+      3.813826022217936,
+      0.4837925183370807,
+      -3.8138260222194353,
+      3.3300335038810798,
+      -6.389915710720591,
+      9.570136428469095,
+      -3.1802207177491746,
+      0.7141929045269103,
+      -3.1802207177491746,
+      2.466027813223031,
+      1.596792230167842,
+      -3.1802207177491746,
+      1.5834284875805285,
+      -0.25353807647916066,
+      -3.1802207177491746,
+      3.4337587942287664,
+      -2.836988375732293,
+      -3.1802207177491746,
+      6.017209093481439,
+      -0.681654624192186,
+      -3.1802207177491746,
+      3.8618753419403333,
+      -3.540487297579631,
+      -3.180220717749183,
+      6.72070801533107,
+      -3.722192384324046,
+      1.938752156558749,
+      1.7834402277645154,
+      0.30827556258814415,
+      -0.30827556258788835,
+      -3.472903756177459,
+      2.695950830339072,
+      1.6763404878911672,
+      -0.8993875620538461
+    ],
+    "intercept": 2097.9251046759077
+  },
+  "classification": {
+    "powerFeature": "TotalCharges",
+    "powerLambdas": [
+      0.25582619343216567
+    ],
+    "powerScalerMean": [
+      20.858833975683822
+    ],
+    "powerScalerScale": [
+      8.547165008656274
+    ],
+    "numericFeatures": [
+      "tenure",
+      "MonthlyCharges"
+    ],
+    "scalerMean": [
+      32.530628803245435,
+      64.6593509127789
+    ],
+    "scalerScale": [
+      24.596367890355477,
+      30.11766432925501
+    ],
+    "oheCategories": [
+      [
+        "Female",
+        "Male"
+      ],
+      [
+        "No",
+        "Yes"
+      ],
+      [
+        "No",
+        "Yes"
+      ],
+      [
+        "No",
+        "Yes"
+      ],
+      [
+        "No",
+        "Yes"
+      ],
+      [
+        "No",
+        "No phone service",
+        "Yes"
+      ],
+      [
+        "DSL",
+        "Fiber optic",
+        "No"
+      ],
+      [
+        "No",
+        "No internet service",
+        "Yes"
+      ],
+      [
+        "No",
+        "No internet service",
+        "Yes"
+      ],
+      [
+        "No",
+        "No internet service",
+        "Yes"
+      ],
+      [
+        "No",
+        "No internet service",
+        "Yes"
+      ],
+      [
+        "No",
+        "No internet service",
+        "Yes"
+      ],
+      [
+        "No",
+        "No internet service",
+        "Yes"
+      ],
+      [
+        "Month-to-month",
+        "One year",
+        "Two year"
+      ],
+      [
+        "No",
+        "Yes"
+      ],
+      [
+        "Bank transfer (automatic)",
+        "Credit card (automatic)",
+        "Electronic check",
+        "Mailed check"
+      ]
+    ],
+    "coef": [
+      -1.2945969463317577,
+      0.2826904419664694,
+      -0.06526962379051984,
+      -0.05035977125041282,
+      -0.10828770036261852,
+      -0.22335091205439994,
+      0.0647034404413423,
+      -0.04474795259273952,
+      -0.1138995190202963,
+      0.004008979566309151,
+      -0.16265645117935568,
+      -0.11334114051105225,
+      -0.04530633110198844,
+      -0.28901199789044846,
+      -0.11334114051105225,
+      0.24370566678844954,
+      -0.59383987667061,
+      0.7025516277613835,
+      -0.2673592227038189,
+      0.165434496496125,
+      -0.2673592227038189,
+      -0.05672274540534876,
+      0.014193395885997552,
+      -0.2673592227038189,
+      0.0945183552047924,
+      0.0009105547718244673,
+      -0.2673592227038189,
+      0.1078011963189459,
+      0.15879222999471884,
+      -0.2673592227038189,
+      -0.050080478903942516,
+      -0.19408778818271102,
+      -0.2673592227038189,
+      0.30279953927348713,
+      -0.18430159673937802,
+      -0.2673592227038189,
+      0.2930133478301585,
+      0.8066085948685742,
+      0.14153164972408258,
+      -1.1067877162057318,
+      -0.21510791575325608,
+      0.056460444140191454,
+      -0.017596132171508502,
+      -0.19682092368399165,
+      0.21360828174170338,
+      -0.15783869749924653
+    ],
+    "intercept": -0.2707665618505132
+  },
+  "presets": [
+    {
+      "id": "high-risk-fiber",
+      "name": "High-Risk New Fiber",
+      "tagline": "Month-to-month \u00b7 Fiber optic \u00b7 Electronic check \u00b7 5 mo",
+      "profile": {
+        "gender": "Male",
+        "SeniorCitizen": "No",
+        "Partner": "No",
+        "Dependents": "No",
+        "tenure": 5,
+        "PhoneService": "Yes",
+        "MultipleLines": "No",
+        "InternetService": "Fiber optic",
+        "OnlineSecurity": "No",
+        "OnlineBackup": "No",
+        "DeviceProtection": "No",
+        "TechSupport": "No",
+        "StreamingTV": "No",
+        "StreamingMovies": "No",
+        "Contract": "Month-to-month",
+        "PaperlessBilling": "Yes",
+        "PaymentMethod": "Electronic check",
+        "MonthlyCharges": 95.0,
+        "TotalCharges": 475.0
+      },
+      "expectedTotalCharges": 458.1252,
+      "expectedChurnProb": 0.779949
+    },
+    {
+      "id": "loyal-two-year",
+      "name": "Loyal Two-Year Bundle",
+      "tagline": "Two year \u00b7 DSL + Security & Support \u00b7 Bank auto-pay \u00b7 58 mo",
+      "profile": {
+        "gender": "Female",
+        "SeniorCitizen": "No",
+        "Partner": "Yes",
+        "Dependents": "Yes",
+        "tenure": 58,
+        "PhoneService": "Yes",
+        "MultipleLines": "Yes",
+        "InternetService": "DSL",
+        "OnlineSecurity": "Yes",
+        "OnlineBackup": "Yes",
+        "DeviceProtection": "Yes",
+        "TechSupport": "Yes",
+        "StreamingTV": "Yes",
+        "StreamingMovies": "No",
+        "Contract": "Two year",
+        "PaperlessBilling": "No",
+        "PaymentMethod": "Bank transfer (automatic)",
+        "MonthlyCharges": 79.5,
+        "TotalCharges": 4611.0
+      },
+      "expectedTotalCharges": 4606.0861,
+      "expectedChurnProb": 0.030624
+    },
+    {
+      "id": "mid-tenure-upgrade",
+      "name": "Mid-Tenure Upgrade Candidate",
+      "tagline": "Month-to-month \u00b7 Fiber + Streaming \u00b7 18 mo",
+      "profile": {
+        "gender": "Female",
+        "SeniorCitizen": "No",
+        "Partner": "Yes",
+        "Dependents": "No",
+        "tenure": 18,
+        "PhoneService": "Yes",
+        "MultipleLines": "Yes",
+        "InternetService": "Fiber optic",
+        "OnlineSecurity": "No",
+        "OnlineBackup": "Yes",
+        "DeviceProtection": "No",
+        "TechSupport": "No",
+        "StreamingTV": "Yes",
+        "StreamingMovies": "Yes",
+        "Contract": "Month-to-month",
+        "PaperlessBilling": "Yes",
+        "PaymentMethod": "Credit card (automatic)",
+        "MonthlyCharges": 102.0,
+        "TotalCharges": 1836.0
+      },
+      "expectedTotalCharges": 1836.0502,
+      "expectedChurnProb": 0.799347
+    },
+    {
+      "id": "senior-echeck",
+      "name": "Senior Single-Line E-Check",
+      "tagline": "Senior \u00b7 Month-to-month \u00b7 Fiber \u00b7 Electronic check \u00b7 11 mo",
+      "profile": {
+        "gender": "Male",
+        "SeniorCitizen": "Yes",
+        "Partner": "No",
+        "Dependents": "No",
+        "tenure": 11,
+        "PhoneService": "Yes",
+        "MultipleLines": "No",
+        "InternetService": "Fiber optic",
+        "OnlineSecurity": "No",
+        "OnlineBackup": "No",
+        "DeviceProtection": "Yes",
+        "TechSupport": "No",
+        "StreamingTV": "Yes",
+        "StreamingMovies": "No",
+        "Contract": "Month-to-month",
+        "PaperlessBilling": "Yes",
+        "PaymentMethod": "Electronic check",
+        "MonthlyCharges": 84.5,
+        "TotalCharges": 929.5
+      },
+      "expectedTotalCharges": 924.1777,
+      "expectedChurnProb": 0.847184
+    }
+  ]
+}

@@ -3,3 +3,8 @@ __pycache__/
 .ipynb_checkpoints/
 *.pyc
 
+
+# Web frontend build & Vercel artifacts
+web/node_modules/
+web/dist/
+web/.vercel/

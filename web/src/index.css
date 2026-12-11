@@ -1,0 +1,68 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark light;
+
+  --bg-page: light-dark(#faf8f5, #0e1015);
+  --bg-surface: light-dark(#ffffff, #161922);
+  --bg-surface-alt: light-dark(#f2efe9, #1d212d);
+  --bg-header: light-dark(rgba(250, 248, 245, 0.88), rgba(14, 16, 21, 0.88));
+
+  --text-primary: light-dark(#171412, #f5f2eb);
+  --text-secondary: light-dark(#57534e, #b4b9c7);
+  --text-muted: light-dark(#78716c, #7e8596);
+
+  --border-subtle: light-dark(#e6e1d6, #262b38);
+  --border-strong: light-dark(#d6cfc1, #363d4f);
+
+  --accent: light-dark(#b45309, #f59e0b);
+  --accent-soft: light-dark(rgba(180, 83, 9, 0.1), rgba(245, 158, 11, 0.14));
+  --accent-text: light-dark(#92400e, #fbbf24);
+
+  --good: light-dark(#047857, #34d399);
+  --good-soft: light-dark(rgba(4, 120, 87, 0.1), rgba(52, 211, 153, 0.14));
+
+  --warn: light-dark(#b45309, #fbbf24);
+  --warn-soft: light-dark(rgba(180, 83, 9, 0.1), rgba(251, 191, 36, 0.14));
+
+  --bad: light-dark(#be123c, #fb7185);
+  --bad-soft: light-dark(rgba(190, 18, 60, 0.1), rgba(251, 113, 133, 0.14));
+
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-serif: "Instrument Serif", Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-serif-editorial {
+  font-family: var(--font-serif);
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+dialog::backdrop {
+  background: rgba(10, 12, 16, 0.78);
+  backdrop-filter: blur(4px);
+}

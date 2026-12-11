@@ -1,0 +1,433 @@
+{
+  "dataset": {
+    "totalCustomers": 7043,
+    "churnedCustomers": 1869,
+    "retainedCustomers": 5174,
+    "churnRatePct": 26.5,
+    "testSamples": 2113,
+    "testPositives": 561,
+    "featuresCount": 19,
+    "missingTotalChargesImputed": 11
+  },
+  "classificationModels": [
+    {
+      "model": "Logistic Regression",
+      "accuracy": 0.752,
+      "precision": 0.522,
+      "recall": 0.797,
+      "f1": 0.631,
+      "aucRoc": 0.8392,
+      "winner": true
+    },
+    {
+      "model": "Decision Tree",
+      "accuracy": 0.744,
+      "precision": 0.513,
+      "recall": 0.758,
+      "f1": 0.612,
+      "aucRoc": 0.82,
+      "winner": false
+    },
+    {
+      "model": "K-Nearest Neighbors",
+      "accuracy": 0.777,
+      "precision": 0.586,
+      "recall": 0.542,
+      "f1": 0.563,
+      "aucRoc": 0.8228,
+      "winner": false
+    },
+    {
+      "model": "Support Vector Machine",
+      "accuracy": 0.793,
+      "precision": 0.642,
+      "recall": 0.499,
+      "f1": 0.562,
+      "aucRoc": 0.793,
+      "winner": false
+    },
+    {
+      "model": "Dummy (Most Frequent)",
+      "accuracy": 0.735,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "aucRoc": 0.5,
+      "winner": false
+    }
+  ],
+  "regressionModels": [
+    {
+      "model": "Ridge / Lasso / ElasticNet",
+      "featureSet": "Set A (No Interaction)",
+      "r2": 0.9033,
+      "rmse": 698.26,
+      "production": false
+    },
+    {
+      "model": "Linear Regression",
+      "featureSet": "Set A (Production)",
+      "r2": 0.9032,
+      "rmse": 698.7,
+      "production": true
+    },
+    {
+      "model": "Linear Regression",
+      "featureSet": "Set B (Deterministic tenure \u00d7 MonthlyCharges)",
+      "r2": 1.0,
+      "rmse": 0.0,
+      "production": false
+    },
+    {
+      "model": "Dummy Baseline",
+      "featureSet": "Mean Baseline",
+      "r2": 0.0,
+      "rmse": 2267.0,
+      "production": false
+    }
+  ],
+  "thresholdCurve": [
+    {
+      "threshold": 0.1,
+      "tp": 547,
+      "fp": 1087,
+      "tn": 465,
+      "fn": 14,
+      "accuracy": 0.4789,
+      "precision": 0.3348,
+      "recall": 0.975,
+      "f1": 0.4984
+    },
+    {
+      "threshold": 0.15,
+      "tp": 538,
+      "fp": 943,
+      "tn": 609,
+      "fn": 23,
+      "accuracy": 0.5428,
+      "precision": 0.3633,
+      "recall": 0.959,
+      "f1": 0.5269
+    },
+    {
+      "threshold": 0.2,
+      "tp": 532,
+      "fp": 842,
+      "tn": 710,
+      "fn": 29,
+      "accuracy": 0.5878,
+      "precision": 0.3872,
+      "recall": 0.9483,
+      "f1": 0.5499
+    },
+    {
+      "threshold": 0.25,
+      "tp": 522,
+      "fp": 760,
+      "tn": 792,
+      "fn": 39,
+      "accuracy": 0.6219,
+      "precision": 0.4072,
+      "recall": 0.9305,
+      "f1": 0.5665
+    },
+    {
+      "threshold": 0.3,
+      "tp": 516,
+      "fp": 692,
+      "tn": 860,
+      "fn": 45,
+      "accuracy": 0.6512,
+      "precision": 0.4272,
+      "recall": 0.9198,
+      "f1": 0.5834
+    },
+    {
+      "threshold": 0.35,
+      "tp": 505,
+      "fp": 624,
+      "tn": 928,
+      "fn": 56,
+      "accuracy": 0.6782,
+      "precision": 0.4473,
+      "recall": 0.9002,
+      "f1": 0.5976
+    },
+    {
+      "threshold": 0.4,
+      "tp": 498,
+      "fp": 556,
+      "tn": 996,
+      "fn": 63,
+      "accuracy": 0.7071,
+      "precision": 0.4725,
+      "recall": 0.8877,
+      "f1": 0.6167
+    },
+    {
+      "threshold": 0.45,
+      "tp": 475,
+      "fp": 487,
+      "tn": 1065,
+      "fn": 86,
+      "accuracy": 0.7288,
+      "precision": 0.4938,
+      "recall": 0.8467,
+      "f1": 0.6238
+    },
+    {
+      "threshold": 0.5,
+      "tp": 447,
+      "fp": 410,
+      "tn": 1142,
+      "fn": 114,
+      "accuracy": 0.752,
+      "precision": 0.5216,
+      "recall": 0.7968,
+      "f1": 0.6305
+    },
+    {
+      "threshold": 0.55,
+      "tp": 411,
+      "fp": 360,
+      "tn": 1192,
+      "fn": 150,
+      "accuracy": 0.7586,
+      "precision": 0.5331,
+      "recall": 0.7326,
+      "f1": 0.6171
+    },
+    {
+      "threshold": 0.6,
+      "tp": 386,
+      "fp": 295,
+      "tn": 1257,
+      "fn": 175,
+      "accuracy": 0.7776,
+      "precision": 0.5668,
+      "recall": 0.6881,
+      "f1": 0.6216
+    },
+    {
+      "threshold": 0.65,
+      "tp": 349,
+      "fp": 248,
+      "tn": 1304,
+      "fn": 212,
+      "accuracy": 0.7823,
+      "precision": 0.5846,
+      "recall": 0.6221,
+      "f1": 0.6028
+    },
+    {
+      "threshold": 0.7,
+      "tp": 317,
+      "fp": 189,
+      "tn": 1363,
+      "fn": 244,
+      "accuracy": 0.7951,
+      "precision": 0.6265,
+      "recall": 0.5651,
+      "f1": 0.5942
+    },
+    {
+      "threshold": 0.75,
+      "tp": 273,
+      "fp": 138,
+      "tn": 1414,
+      "fn": 288,
+      "accuracy": 0.7984,
+      "precision": 0.6642,
+      "recall": 0.4866,
+      "f1": 0.5617
+    },
+    {
+      "threshold": 0.8,
+      "tp": 208,
+      "fp": 89,
+      "tn": 1463,
+      "fn": 353,
+      "accuracy": 0.7908,
+      "precision": 0.7003,
+      "recall": 0.3708,
+      "f1": 0.4848
+    },
+    {
+      "threshold": 0.85,
+      "tp": 160,
+      "fp": 57,
+      "tn": 1495,
+      "fn": 401,
+      "accuracy": 0.7832,
+      "precision": 0.7373,
+      "recall": 0.2852,
+      "f1": 0.4113
+    },
+    {
+      "threshold": 0.9,
+      "tp": 92,
+      "fp": 17,
+      "tn": 1535,
+      "fn": 469,
+      "accuracy": 0.77,
+      "precision": 0.844,
+      "recall": 0.164,
+      "f1": 0.2746
+    }
+  ],
+  "classificationDrivers": [
+    {
+      "feature": "TotalCharges",
+      "coef": -1.2946
+    },
+    {
+      "feature": "Contract_Two year",
+      "coef": -1.1068
+    },
+    {
+      "feature": "Contract_Month-to-month",
+      "coef": 0.8066
+    },
+    {
+      "feature": "InternetService_Fiber optic",
+      "coef": 0.7026
+    },
+    {
+      "feature": "InternetService_DSL",
+      "coef": -0.5938
+    },
+    {
+      "feature": "StreamingTV_Yes",
+      "coef": 0.3028
+    },
+    {
+      "feature": "StreamingMovies_Yes",
+      "coef": 0.293
+    },
+    {
+      "feature": "MultipleLines_No",
+      "coef": -0.289
+    },
+    {
+      "feature": "tenure",
+      "coef": 0.2827
+    },
+    {
+      "feature": "InternetService_No",
+      "coef": -0.2674
+    },
+    {
+      "feature": "OnlineSecurity_No internet service",
+      "coef": -0.2674
+    },
+    {
+      "feature": "OnlineBackup_No internet service",
+      "coef": -0.2674
+    },
+    {
+      "feature": "DeviceProtection_No internet service",
+      "coef": -0.2674
+    },
+    {
+      "feature": "TechSupport_No internet service",
+      "coef": -0.2674
+    }
+  ],
+  "regressionDrivers": [
+    {
+      "feature": "tenure",
+      "coef": 1597.82
+    },
+    {
+      "feature": "MonthlyCharges",
+      "coef": 954.13
+    },
+    {
+      "feature": "tenure MonthlyCharges",
+      "coef": 738.92
+    },
+    {
+      "feature": "InternetService_Fiber optic",
+      "coef": 9.57
+    },
+    {
+      "feature": "StreamingMovies_Yes",
+      "coef": 6.72
+    },
+    {
+      "feature": "InternetService_DSL",
+      "coef": -6.39
+    },
+    {
+      "feature": "TechSupport_Yes",
+      "coef": 6.02
+    },
+    {
+      "feature": "StreamingTV_Yes",
+      "coef": 3.86
+    },
+    {
+      "feature": "PhoneService_No",
+      "coef": -3.81
+    },
+    {
+      "feature": "PhoneService_Yes",
+      "coef": 3.81
+    }
+  ],
+  "segments": {
+    "contract": {
+      "Month-to-month": 42.7,
+      "One year": 11.3,
+      "Two year": 2.8
+    },
+    "internet": {
+      "DSL": 19.0,
+      "Fiber optic": 41.9,
+      "No": 7.4
+    },
+    "payment": {
+      "Bank transfer (automatic)": 16.7,
+      "Credit card (automatic)": 15.2,
+      "Electronic check": 45.3,
+      "Mailed check": 19.1
+    }
+  },
+  "edaFindings": [
+    {
+      "id": "contract",
+      "stat": "42.7% vs 2.8%",
+      "title": "Contract type is the strongest churn signal",
+      "detail": "Month-to-month customers churn at over 42% compared to under 3% on two-year contracts. Converting to annual contracts is the highest-ROI retention lever.",
+      "chart": "fig_churn_by_contract.png"
+    },
+    {
+      "id": "tenure",
+      "stat": "~10 mo vs ~38 mo",
+      "title": "The first 12 months are critical",
+      "detail": "Median tenure of churned customers is ~10 months versus ~38 months for retained customers. Onboarding in months 1\u201312 drives long-term retention.",
+      "chart": "fig_tenure_vs_churn.png"
+    },
+    {
+      "id": "fiber",
+      "stat": "41.9% vs 7.4%",
+      "title": "Fiber optic customers churn despite paying the most",
+      "detail": "Fiber optic churn (~42%) is nearly 6x higher than no-internet customers (~7.4%) and more than double DSL (~19%), pointing to service quality or pricing friction.",
+      "chart": "fig_churn_by_internetservice.png"
+    },
+    {
+      "id": "addons",
+      "stat": "~15% vs ~42%",
+      "title": "Security & Tech Support bundles cut churn sharply",
+      "detail": "Customers with Online Security or Tech Support churn at ~15% compared to ~42% without these add-ons.",
+      "chart": "fig_churn_by_onlinesecurity.png"
+    },
+    {
+      "id": "payment",
+      "stat": "45.3% vs 15.2%",
+      "title": "Electronic check users churn 3x faster than auto-pay",
+      "detail": "Automatic bank transfers and credit card billing correlate with dramatically lower churn than manual electronic checks.",
+      "chart": "fig_churn_by_paymentmethod.png"
+    }
+  ]
+}

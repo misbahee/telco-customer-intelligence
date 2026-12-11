@@ -1,16 +1,16 @@
 # 📡 Telco Customer Intelligence Platform
 
-> **Predict customer lifetime value and churn risk using machine learning — deployed as a live web app.**
+> **Predict customer lifetime value and churn risk using machine learning — deployed as a zero-backend React + TypeScript analytics studio and Gradio app.**
 
 [![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=flat&logo=python&logoColor=white)](https://python.org)
 [![scikit-learn](https://img.shields.io/badge/scikit--learn-1.3+-F7931E?style=flat&logo=scikit-learn&logoColor=white)](https://scikit-learn.org)
-[![Gradio](https://img.shields.io/badge/Gradio-Live%20Demo-FF7C00?style=flat&logo=gradio&logoColor=white)](https://huggingface.co/spaces/misbahee/telco-customer-intelligence)
-[![Hugging Face](https://img.shields.io/badge/Hugging%20Face-Deployed-FFD21E?style=flat&logo=huggingface&logoColor=black)](https://huggingface.co/spaces/misbahee/telco-customer-intelligence)
+[![React](https://img.shields.io/badge/React-19-61DAFB?style=flat&logo=react&logoColor=black)](https://react.dev)
+[![Vercel](https://img.shields.io/badge/Vercel-churn.centagon.in-000000?style=flat&logo=vercel&logoColor=white)](https://churn.centagon.in)
 [![License](https://img.shields.io/badge/License-MIT-green?style=flat)](LICENSE)
 
 <br>
 
-**🔗 [Try the live demo →](https://huggingface.co/spaces/misbahee/telco-customer-intelligence)**
+**🔗 [Try the Interactive Web Studio →](https://churn.centagon.in)** (Vercel preview: [web-six-taupe-90.vercel.app](https://web-six-taupe-90.vercel.app)) · **[Gradio Space →](https://huggingface.co/spaces/misbahee/telco-customer-intelligence)**
 
 <br>
 
@@ -386,6 +386,22 @@ The highest-paying customers are churning at the highest rate. Retention offers 
 | [`01_eda.ipynb`](notebooks/01_eda.ipynb) | Full exploratory analysis — data quality, distributions, churn patterns, key findings |
 | [`02_regression.ipynb`](notebooks/02_regression.ipynb) | TotalCharges prediction — baseline → regularization → feature engineering → diagnostics |
 | [`03_classification.ipynb`](notebooks/03_classification.ipynb) | Churn prediction — 4 classifiers, imbalance handling, threshold analysis, feature importance |
+
+<br>
+
+---
+
+## Web Portfolio Studio (`web/`)
+
+A zero-backend **React + TypeScript + Vite + Tailwind CSS** analytics studio deployed at [`churn.centagon.in`](https://churn.centagon.in):
+
+- **Client-side Dual-Model Inference (`web/src/lib/telcoInference.ts`)**: Runs both `regression_pipeline.joblib` (StandardScaler + PolynomialFeatures + OneHotEncoder + LinearRegression) and `classification_pipeline.joblib` (Yeo-Johnson PowerTransformer + StandardScaler + OneHotEncoder + LogisticRegression) directly in the browser from `web/public/data/models.json`.
+- **Multi-View Workspace**: Includes `01 Live Simulator` (archetype presets, 19-feature workbench, live threshold slider, CLV & retention recommendation), `02 Dual-Model Lab` (leaderboards, live test-set confusion matrix, feature coefficients), `03 EDA & Insights` (5 findings + 21-figure gallery), and `04 Notebooks` (inline viewer for all 3 Jupyter notebooks).
+- **Re-export artifacts**:
+  ```bash
+  python scripts/export_web_artifacts.py
+  cd web && pnpm install && pnpm run build
+  ```
 
 <br>
 
