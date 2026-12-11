@@ -10,7 +10,7 @@
 
 <br>
 
-**🔗 [Try the Interactive Web Studio →](https://churn.centagon.in)** · **[Vercel Preview →](https://web-six-taupe-90.vercel.app)**
+**🔗 [Try the Interactive Web Studio →](https://churn.centagon.in)**
 
 <br>
 
@@ -56,7 +56,7 @@ Enter any customer profile and get an instant prediction:
 | | Expected lifetime value ($) |
 | | Actionable business recommendation |
 
-**[→ Open the Interactive Web Studio](https://churn.centagon.in)** · **[Vercel Preview](https://web-six-taupe-90.vercel.app)**
+**[→ Open the Interactive Web Studio](https://churn.centagon.in)**
 
 <br>
 
