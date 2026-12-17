@@ -5,12 +5,12 @@
 [![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=flat&logo=python&logoColor=white)](https://python.org)
 [![scikit-learn](https://img.shields.io/badge/scikit--learn-1.3+-F7931E?style=flat&logo=scikit-learn&logoColor=white)](https://scikit-learn.org)
 [![React](https://img.shields.io/badge/React-19-61DAFB?style=flat&logo=react&logoColor=black)](https://react.dev)
-[![Vercel](https://img.shields.io/badge/Vercel-churn.centagon.in-000000?style=flat&logo=vercel&logoColor=white)](https://churn.centagon.in)
+[![Vercel](https://img.shields.io/badge/Vercel-churn.themisbah.xyz-000000?style=flat&logo=vercel&logoColor=white)](https://churn.themisbah.xyz)
 [![License](https://img.shields.io/badge/License-MIT-green?style=flat)](LICENSE)
 
 <br>
 
-**🔗 [Try the Interactive Web Studio →](https://churn.centagon.in)**
+**🔗 [Try the Interactive Web Studio →](https://churn.themisbah.xyz)**
 
 <br>
 
@@ -56,7 +56,7 @@ Enter any customer profile and get an instant prediction:
 | | Expected lifetime value ($) |
 | | Actionable business recommendation |
 
-**[→ Open the Interactive Web Studio](https://churn.centagon.in)**
+**[→ Open the Interactive Web Studio](https://churn.themisbah.xyz)**
 
 <br>
 
@@ -337,7 +337,7 @@ Open `http://localhost:5173` in your browser.
 | Machine learning | `scikit-learn` |
 | Frontend | `React 19`, `TypeScript`, `Vite`, `Tailwind CSS v4` |
 | Model persistence | `joblib` → static `models.json` |
-| Deployment | Vercel (`churn.centagon.in`) |
+| Deployment | Vercel (`churn.themisbah.xyz`) |
 
 <br>
 
@@ -374,7 +374,7 @@ The highest-paying customers are churning at the highest rate. Retention offers 
 
 ## Web Portfolio Studio (`web/`)
 
-A zero-backend **React + TypeScript + Vite + Tailwind CSS** analytics studio deployed at [`churn.centagon.in`](https://churn.centagon.in):
+A zero-backend **React + TypeScript + Vite + Tailwind CSS** analytics studio deployed at [`churn.themisbah.xyz`](https://churn.themisbah.xyz):
 
 - **Client-side Dual-Model Inference (`web/src/lib/telcoInference.ts`)**: Runs both `regression_pipeline.joblib` (StandardScaler + PolynomialFeatures + OneHotEncoder + LinearRegression) and `classification_pipeline.joblib` (Yeo-Johnson PowerTransformer + StandardScaler + OneHotEncoder + LogisticRegression) directly in the browser from `web/public/data/models.json`.
 - **Multi-View Workspace**: Includes `01 Live Simulator` (archetype presets, 19-feature workbench, live threshold slider, CLV & retention recommendation), `02 Dual-Model Lab` (leaderboards, live test-set confusion matrix, feature coefficients), `03 EDA & Insights` (5 findings + 21-figure gallery), and `04 Notebooks` (inline viewer for all 3 Jupyter notebooks).
